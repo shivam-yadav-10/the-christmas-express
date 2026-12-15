@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useState, type FormEvent } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useGame } from '../game/gameContext';
 import { homePathFor } from '../game/dashboard';
@@ -17,6 +17,14 @@ export function LoginPage() {
   const [busy, setBusy] = useState(false);
   const inputId = useId();
   const messageId = useId();
+  const { prepareSignIn, status } = game;
+
+  useEffect(() => {
+    if (status !== 'signed-out') return;
+    void prepareSignIn().catch(() => {
+      console.warn('Login preparation failed; submitting the reservation will retry.');
+    });
+  }, [prepareSignIn, status]);
 
   // Keep the cinematic opening for new teams; returning passengers arrive at their hub.
   if (game.status === 'ready') return <Navigate to={homePathFor(game.gateContext())} replace />;

@@ -94,6 +94,9 @@ export function createFakeApi(options: FakeApiOptions = {}): FakeApi {
     calls: [],
     teams,
     shared,
+    async prepareSignIn() {
+      if (options.offline) throw new Error('offline');
+    },
     async restore() {
       api.calls.push('restore');
       if (options.offline) throw new Error('offline');

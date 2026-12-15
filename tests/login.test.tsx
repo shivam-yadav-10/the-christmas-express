@@ -1,10 +1,10 @@
-import { describe, expect, it } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AppRoutes } from '../src/App';
 import { MAX_TEAM_KEY_LENGTH, normalizeTeamKey, teamKeyClaimId, teamKeyProblem } from '../src/game/teamKey';
 import { createFakeApi, makeTeam } from './fakeTeamApi';
-import { renderWithProviders } from './render';
+import { renderWithProviders, settleRouteImports } from './render';
 
 describe('team key helper', () => {
   it('ignores case and spaces', () => {
@@ -42,6 +42,40 @@ describe('login page', () => {
     renderWithProviders(<AppRoutes />, { route: '/login', motion: 'reduce', api });
     return api;
   }
+
+  it('prepares login before submission without reading team data or linking a device', async () => {
+    const api = createFakeApi();
+    const prepare = vi.spyOn(api, 'prepareSignIn');
+    renderWithProviders(<AppRoutes />, { route: '/login', api, strict: true });
+    await waitFor(() => expect(prepare).toHaveBeenCalledTimes(1));
+    expect(api.calls).toEqual([]);
+    expect(screen.getByRole('button', { name: 'Board the train' })).toBeEnabled();
+  });
+
+  it('does not prepare Firebase on the landing page', () => {
+    const api = createFakeApi();
+    const prepare = vi.spyOn(api, 'prepareSignIn');
+    renderWithProviders(<AppRoutes />, { api });
+    expect(prepare).not.toHaveBeenCalled();
+    expect(api.calls).toEqual([]);
+  });
+
+  it('keeps submission retryable when background preparation fails', async () => {
+    const api = createFakeApi();
+    vi.spyOn(api, 'prepareSignIn').mockRejectedValue(new Error('offline'));
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      renderWithProviders(<AppRoutes />, { route: '/login', api });
+      await waitFor(() => expect(warning).toHaveBeenCalledWith(
+        'Login preparation failed; submitting the reservation will retry.',
+      ));
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      await userEvent.type(screen.getByLabelText('Team key'), 'WRONG-KEY');
+      await userEvent.click(screen.getByRole('button', { name: 'Board the train' }));
+      expect(await screen.findByRole('alert')).toHaveTextContent('That key does not open any door.');
+      expect(api.calls).toEqual(['signIn']);
+    } finally { warning.mockRestore(); }
+  });
 
   it('shows the reservation form on the night platform', () => {
     renderLogin();
@@ -96,6 +130,7 @@ describe('login page', () => {
     const api = renderLogin();
     await userEvent.type(screen.getByLabelText('Team key'), 'demo-one');
     await userEvent.click(screen.getByRole('button', { name: 'Board the train' }));
+    await settleRouteImports();
     expect(await screen.findByRole('dialog', { name: 'The Boarding Call trailer' })).toBeInTheDocument();
     expect(api.calls).toEqual(['signIn', 'loadSnapshot']);
   });
@@ -111,7 +146,8 @@ describe('login page', () => {
     const busy = await screen.findByRole('button', { name: /checking your reservation/i });
     expect(busy).toBeDisabled();
     expect(screen.getByLabelText('Team key')).toBeDisabled();
-    release();
+    await act(async () => { release(); });
+    await settleRouteImports();
     await waitFor(() => expect(screen.getByRole('dialog', { name: 'The Boarding Call trailer' })).toBeInTheDocument());
   });
 });

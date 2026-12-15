@@ -18,6 +18,8 @@ export interface GameApi {
   shared: SharedState;
   /** A message when status is "error". */
   error: string | null;
+  /** Warm the login services without looking up a key or linking this device. */
+  prepareSignIn: () => Promise<void>;
   /** Throws a LoginError (with a player-friendly message) when the key does not work. */
   signIn: (rawKey: string) => Promise<void>;
   signOut: () => void;

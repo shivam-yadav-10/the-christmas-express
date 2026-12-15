@@ -33,6 +33,11 @@ async function ensureSignedIn({ auth }: Services): Promise<string> {
  */
 export function createTeamApi(services: Services, session: SessionStore, counter: ReadCounter = readCounter): TeamApi {
   const { db } = services;
+  let signingIn: Promise<string> | null = null;
+  function signedInUid(): Promise<string> {
+    signingIn ??= ensureSignedIn(services).finally(() => { signingIn = null; });
+    return signingIn;
+  }
 
   async function loadTeam(teamId: string): Promise<TeamState> {
     const snapshot = await countedGetDoc(doc(db, 'teamState', teamId), 'team', counter);
@@ -41,12 +46,15 @@ export function createTeamApi(services: Services, session: SessionStore, counter
   }
 
   return {
+    async prepareSignIn() {
+      await signedInUid();
+    },
     async restore() {
       const teamId = session.get();
       if (!teamId) return null;
       let uid: string;
       try {
-        uid = await ensureSignedIn(services);
+        uid = await signedInUid();
       } catch {
         throw new LoginError('unavailable', LOGIN_MESSAGES.unavailable);
       }
@@ -74,7 +82,7 @@ export function createTeamApi(services: Services, session: SessionStore, counter
       let uid: string;
       let teamId: string;
       try {
-        uid = await ensureSignedIn(services);
+        uid = await signedInUid();
         const claim = await countedGetDoc(doc(db, 'teamKeyClaims', await teamKeyClaimId(rawKey)), 'claim', counter);
         if (!claim.exists() || typeof claim.data().teamId !== 'string') throw new LoginError('unknown-key', LOGIN_MESSAGES['unknown-key']);
         teamId = claim.data().teamId as string;

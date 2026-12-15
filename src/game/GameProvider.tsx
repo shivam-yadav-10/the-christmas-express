@@ -42,8 +42,8 @@ interface GameProviderProps {
 }
 
 /**
- * Holds the signed-in team and the shared facts the gating needs. It never loads Firebase for a
- * visitor with no saved team, and it applies a solved step locally instead of reading it back.
+ * Holds the signed-in team and shared gating facts. Firebase loads for a saved session or an
+ * explicit login preparation/submission; solved steps apply locally without a read-back.
  */
 export function GameProvider({ children, loadApi = loadFirebaseApi, session: sessionProp }: GameProviderProps) {
   const session = useMemo(() => sessionProp ?? createSessionStore(window.localStorage), [sessionProp]);
@@ -113,6 +113,14 @@ export function GameProvider({ children, loadApi = loadFirebaseApi, session: ses
       cancelled = true;
     };
   }, [session, getApi]);
+  const preparingSignIn = useRef<Promise<void> | null>(null);
+  const prepareSignIn = useCallback(() => {
+    preparingSignIn.current ??= getApi().then(api => api.prepareSignIn()).finally(() => {
+      preparingSignIn.current = null;
+    });
+    return preparingSignIn.current;
+  }, [getApi]);
+
   const signIn = useCallback(
     async (rawKey: string) => {
       let api: TeamApi;
@@ -263,6 +271,7 @@ export function GameProvider({ children, loadApi = loadFirebaseApi, session: ses
       shared,
       error,
       signIn,
+      prepareSignIn,
       signOut,
       refresh,
       submit,
@@ -286,6 +295,7 @@ export function GameProvider({ children, loadApi = loadFirebaseApi, session: ses
       shared,
       error,
       signIn,
+      prepareSignIn,
       signOut,
       refresh,
       submit,
