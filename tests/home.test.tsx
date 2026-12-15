@@ -1,0 +1,233 @@
+import { describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { AppRoutes } from '../src/App';
+import { JourneyMap } from '../src/components/JourneyMap';
+import { createMemorySession } from '../src/firebase/session';
+import { dashboardJourney, homePathFor, weatherForStop } from '../src/game/dashboard';
+import { canEnter, type GateContext } from '../src/game/gating';
+import { emptySharedState, type SharedState } from '../src/game/model';
+import { STEP_ORDER } from '../src/game/steps';
+import { createFakeApi, makeTeam, openConfig, type FakeApiOptions } from './fakeTeamApi';
+import { renderWithProviders } from './render';
+
+function context(count = 1): GateContext {
+  return { team: { id: 'team-a', solved: STEP_ORDER.slice(0, count) }, config: openConfig(), shared: emptySharedState(), now: Date.now() };
+}
+
+function showHome(count = 1, options: FakeApiOptions = {}, shared?: SharedState) {
+  const team = makeTeam({ solved: STEP_ORDER.slice(0, count), hints: { total: 4, byStep: { prologue: 1, origin: 3 } } });
+  const api = createFakeApi({ keys: { DEMO: team }, signedInAs: team.teamId, shared, ...options });
+  renderWithProviders(<AppRoutes />, { route: '/home', motion: 'reduce', api, session: createMemorySession(team.teamId) });
+  return api;
+}
+
+const homeHeading = () => screen.findByRole('heading', { level: 1, name: /the night is young/i });
+
+describe('spoiler-safe journey model', () => {
+  it('keeps new teams in the opening and returning teams at home', () => {
+    expect(homePathFor(context(0))).toBe('/prologue');
+    expect(homePathFor(context(1))).toBe('/home');
+    expect(canEnter('home', context(0))).toMatchObject({ allowed: false, redirect: '/prologue' });
+    expect(canEnter('home', context(1))).toEqual({ allowed: true });
+  });
+
+  it('redacts every future stop and gives it no navigation target', () => {
+    const journey = dashboardJourney(context());
+    expect(journey.current.title).toBe('Find Your Ticket');
+    expect(journey.stops.slice(2).every((stop) => stop.title === 'Uncharted stop' && stop.path === null)).toBe(true);
+    expect(journey.completed).toBe(1);
+  });
+
+  it('holds the route at the Junction until the shared console is complete', () => {
+    const ctx = context(4);
+    expect(dashboardJourney(ctx).current.title).toBe('The Junction');
+    ctx.shared.junction.complete = true;
+    expect(dashboardJourney(ctx).current.title).toBe('The Vanishing Destination');
+  });
+
+  it('routes a held objective to waiting without locking the hub itself', () => {
+    const ctx = context();
+    ctx.config.held = ['prologue'];
+    expect(dashboardJourney(ctx)).toMatchObject({ waiting: true, continuePath: '/waiting' });
+    expect(canEnter('home', ctx)).toEqual({ allowed: true });
+  });
+
+  it('shows the archive as the current assignment for all teams', () => {
+    const ctx = context(8);
+    ctx.shared.ghost = { revealed: true, ready: true, teamId: 'team-a', reversed: false };
+    expect(dashboardJourney(ctx)).toMatchObject({ continuePath: '/override', current: { title: 'The Case Archive' } });
+    ctx.shared.ghost.teamId = 'another-team';
+    expect(dashboardJourney(ctx)).toMatchObject({ continuePath: '/override', current: { title: 'The Case Archive' } });
+  });
+
+  it('shows a completed journey without a winner or invented ranking', () => {
+    expect(dashboardJourney(context(10))).toMatchObject({ arrived: false, continuePath: '/deadmans-brake', current: { title: "The Deadman's Brake", state: 'current' } });
+    expect(dashboardJourney(context(11))).toMatchObject({ arrived: true, completed: 13, total: 13, continuePath: '/finale' });
+  });
+
+  it('changes the home weather with the stage: snow, rain, drizzly sunrise, then clear', () => {
+    expect(weatherForStop(0, false)).toBe('snow');
+    expect(weatherForStop(2, false)).toBe('snow');
+    expect(weatherForStop(4, false)).toBe('snow');
+    expect(weatherForStop(5, false)).toBe('rain');
+    expect(weatherForStop(8, false)).toBe('rain');
+    expect(weatherForStop(9, false)).toBe('dawn');
+    expect(weatherForStop(11, false)).toBe('dawn');
+    expect(weatherForStop(11, true)).toBe('clear');
+    expect(dashboardJourney(context()).weather).toBe('snow');
+    expect(dashboardJourney(context(10)).weather).toBe('dawn');
+    expect(dashboardJourney(context(11)).weather).toBe('clear');
+  });
+
+  it('reveals the Last Ticket once the verdict releases the line', () => {
+    const ctx = context(9);
+    ctx.shared.ghost = { revealed: true, ready: true, teamId: 'other-team', reversed: true };
+    expect(dashboardJourney(ctx)).toMatchObject({ waiting: false, continuePath: '/last-ticket', current: { title: 'The Last Ticket', state: 'current' } });
+  });
+});
+
+describe('passenger home', () => {
+  it('shows the decorative 3D miniature without exposing a canvas or artwork credit as gameplay', async () => {
+    showHome();
+    await homeHeading();
+    const artwork = document.querySelector('.midnight-art');
+    expect(artwork).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.queryByRole('link', { name: 'Resizement' })).not.toBeInTheDocument();
+    expect(document.querySelector('[data-art="home-midnight-train"]')).toBeNull();
+    expect(artwork).toHaveAttribute('data-weather', 'snow');
+  });
+
+  it('tells a finished team that the story has ended happily, under a clear sky', async () => {
+    showHome(STEP_ORDER.length);
+    expect(await screen.findByRole('heading', { level: 1, name: /the line is clear/i })).toHaveTextContent('Your story ends happily.');
+    expect(document.querySelector('.midnight-art')).toHaveAttribute('data-weather', 'clear');
+    expect(screen.getByRole('link', { name: /see your arrival/i })).toBeInTheDocument();
+  });
+
+  it('sends signed-out visitors to login', async () => {
+    renderWithProviders(<AppRoutes />, { route: '/home', motion: 'reduce' });
+    expect(await screen.findByRole('heading', { name: 'Reserve your seat' })).toBeInTheDocument();
+  });
+
+  it('shows the team, current objective and hint balance without extra reads', async () => {
+    const api = showHome();
+    expect(await homeHeading()).toHaveFocus();
+    expect(screen.getAllByText('Demo Express One')).toHaveLength(2);
+    expect(screen.getByText('of 12 hints remain').parentElement).toHaveTextContent('8 of 12 hints remain');
+    expect(screen.getByRole('link', { name: /continue journey/i })).toHaveAttribute('href', '/envelope');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /unfold your journey/i }));
+    expect(screen.getByRole('dialog', { name: 'The midnight railway.' })).toBeInTheDocument();
+    const route = screen.getByRole('list', { name: 'Your journey stops' });
+    expect(route).not.toHaveTextContent('Ghost');
+    expect(route).not.toHaveTextContent('Last Ticket');
+    expect(within(route).getAllByText(/Uncharted stop/)).toHaveLength(11);
+    expect(within(route).getAllByRole('link')).toHaveLength(2);
+    expect(screen.queryByText('1225-0001')).not.toBeInTheDocument();
+    expect(api.calls).toEqual(['restore', 'loadSnapshot']);
+  });
+
+  it('folds the map without changing progress or reads and restores scrolling and focus', async () => {
+    const api = showHome();
+    await homeHeading();
+    const trigger = screen.getByRole('button', { name: /unfold your journey/i });
+    await userEvent.click(trigger);
+    expect(document.body.style.overflow).toBe('hidden');
+    expect(screen.getByRole('dialog')).toHaveAttribute('data-reduced-motion', 'true');
+    await userEvent.click(screen.getByRole('button', { name: /fold map/i }));
+    expect(screen.getByRole('dialog')).toHaveAttribute('data-closing', 'true');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(document.body.style.overflow).toBe('');
+    expect(trigger).toHaveFocus();
+    expect(api.calls).toEqual(['restore', 'loadSnapshot']);
+    expect(api.teams.get('team-a')?.solved).toEqual(['prologue']);
+  });
+
+  it('keeps the modal open for its folding animation when Escape is requested', () => {
+    vi.useFakeTimers();
+    renderWithProviders(<JourneyMap journey={dashboardJourney(context())} refreshing={false} onRefresh={async () => undefined} />, { motion: 'full' });
+    fireEvent.click(screen.getByRole('button', { name: /unfold your journey/i }));
+    const sheet = screen.getByRole('dialog');
+    const cancel = new Event('cancel', { cancelable: true });
+    fireEvent(sheet, cancel);
+    expect(cancel.defaultPrevented).toBe(true);
+    expect(sheet).toHaveAttribute('data-closing', 'true');
+    act(() => vi.advanceTimersByTime(479));
+    expect(sheet).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(document.body.style.overflow).toBe('');
+  });
+
+  it('continues from the current station on the unfolded map', async () => {
+    showHome();
+    await homeHeading();
+    await userEvent.click(screen.getByRole('button', { name: /unfold your journey/i }));
+    await userEvent.click(screen.getByRole('link', { name: /Find Your Ticket/ }));
+    expect(await screen.findByRole('heading', { name: 'Find Your Ticket' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(document.body.style.overflow).toBe('');
+  });
+
+  it('continues to the real next objective without changing progress', async () => {
+    const api = showHome();
+    await homeHeading();
+    await userEvent.click(screen.getByRole('link', { name: /continue journey/i }));
+    expect(await screen.findByRole('heading', { name: 'Find Your Ticket' })).toBeInTheDocument();
+    expect(api.teams.get('team-a')?.solved).toEqual(['prologue']);
+    await userEvent.click(screen.getByRole('link', { name: 'Journey home' }));
+    expect(await homeHeading()).toBeInTheDocument();
+  });
+
+  it('reveals ticket details only after physical check-in', async () => {
+    showHome(2);
+    await homeHeading();
+    expect(screen.getByText('1225-0001')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'View your ticket' })).toHaveAttribute('href', '/ticket');
+    expect(screen.queryByRole('button', { name: /open recovered clues/i })).not.toBeInTheDocument();
+  });
+
+  it('loads earned clues only on demand and only once', async () => {
+    const api = showHome(4, { rewards: { origin: { step: 'origin', items: [{ label: 'Hidden word', value: 'BEGIN' }] } } });
+    await homeHeading();
+    expect(api.calls).not.toContain('reward:origin');
+    await userEvent.click(screen.getByRole('button', { name: /open recovered clues/i }));
+    expect(await screen.findByText('BEGIN')).toBeInTheDocument();
+    expect(api.calls.filter((call) => call === 'reward:origin')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: /open recovered clues/i })).not.toBeInTheDocument();
+  });
+
+  it('surfaces clue load errors and supports retry', async () => {
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      const api = showHome(4);
+      api.loadReward = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({ step: 'origin', items: [{ label: 'Symbol', value: 'Arch' }] });
+      await homeHeading();
+      await userEvent.click(screen.getByRole('button', { name: /open recovered clues/i }));
+      expect(await screen.findByRole('alert')).toHaveTextContent('could not be opened');
+      await userEvent.click(screen.getByRole('button', { name: /retry loading clues/i }));
+      expect(await screen.findByText('Arch')).toBeInTheDocument();
+    } finally { warning.mockRestore(); }
+  });
+
+  it('returns from trailer replay to the hub without changing progress', async () => {
+    const api = showHome();
+    await homeHeading();
+    await userEvent.click(screen.getByRole('link', { name: 'Replay the opening trailer' }));
+    await userEvent.click(await screen.findByRole('button', { name: /skip trailer/i }));
+    expect(await homeHeading()).toBeInTheDocument();
+    expect(api.teams.get('team-a')?.solved).toEqual(['prologue']);
+  });
+
+  it('provides a home link in puzzle chrome', async () => {
+    showHome(3);
+    await homeHeading();
+    await userEvent.click(screen.getByRole('link', { name: /continue journey/i }));
+    expect(await screen.findByRole('heading', { name: 'The Five Departures' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Journey home/ })).toHaveAttribute('href', '/home');
+    expect(screen.queryByRole('link', { name: 'Express 1225 home' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Christmas Express home' })).toHaveAttribute('href', '/home');
+    expect(screen.queryByRole('button', { name: 'Deboard Train' })).not.toBeInTheDocument();
+  });
+});

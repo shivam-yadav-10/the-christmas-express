@@ -1,0 +1,28 @@
+/* The standalone studies retain their own chrome; live documents use the host journey UI. */
+html[data-live-puzzle] {
+  --serif: var(--journey-font-body);
+  --mono: var(--journey-font-board);
+
+  font-family: var(--journey-font-body);
+}
+
+[data-live-puzzle] body { font-family: var(--journey-font-body); }
+[data-live-puzzle] :is(.masthead, header.top) { display: none; }
+[data-live-puzzle] .van { padding-top: 0; }
+[data-live-puzzle] .van::before { display: none; }
+[data-live-puzzle] :is(button, input, summary, .label, small, .legend, .stamp, .kicker, .panel-head, #nav button) { font-family: var(--journey-font-board); }
+[data-live-puzzle] :is(h1, h2, h3) { font-family: var(--journey-font-body); font-weight: 700; }
+[data-live-puzzle] button { min-height: var(--journey-control-height); }
+[data-live-puzzle] :is(button, input, summary, [tabindex]):focus-visible { outline: 0.15rem solid var(--journey-focus); outline-offset: 0.2rem; }
+[data-live-puzzle] [tabindex="-1"]:focus { outline: none; }
+[data-live-puzzle] button:disabled { cursor: not-allowed; opacity: 0.55; }
+
+html[data-motion="reduce"] *,
+html[data-motion="reduce"] *::before,
+html[data-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

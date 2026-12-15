@@ -1,0 +1,3 @@
+@media (width <= 50rem) {
+  .scene .art-video-background :where(img, video) { object-position: 58% center; }
+}

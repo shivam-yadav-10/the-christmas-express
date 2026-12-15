@@ -1,0 +1,19 @@
+@font-face { font-family: Nunito; src: url('/node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2') format('woff2'); font-weight: 200 1000; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #061019; color: #fff0cc; font-family: Nunito, sans-serif; }
+.cabin-art, .cabin-shade { position: fixed; inset: 0; z-index: -2; }
+.cabin-art > div { position: absolute; inset: 0; overflow: hidden; }
+.cabin-art img { width: 100%; height: 100%; object-fit: cover; }
+.cabin-shade { z-index: -1; background: linear-gradient(90deg, #041018e8, #04101880 65%, #041018cc), linear-gradient(0deg, #041018 5%, transparent 85%); }
+.preview-header { max-width: 100rem; margin: auto; padding: 1.5rem 4%; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 1rem; text-decoration: none; color: inherit; font-size: 1.2rem; font-weight: 850; letter-spacing: 0.06em; }
+.brand small { display: block; margin-top: 0.45rem; font: 0.55rem monospace; letter-spacing: 0.15em; }
+.seal { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; flex-shrink: 0; border: 0.1875rem double #d6ba7e; border-radius: 50%; font: 1rem monospace; }
+.preview-tag { color: #c9c8b7; font: 0.6rem monospace; text-transform: uppercase; letter-spacing: 0.1em; }
+main { max-width: 100rem; margin: auto; padding: 2rem 4% 4rem; }
+
+@media (width <= 40rem) {
+  .brand { font-size: 0.85rem; gap: 0.6rem; }
+  .brand small { font-size: 0.45rem; }
+  .seal { width: 2.8rem; height: 2.8rem; font-size: 0.8rem; }
+}

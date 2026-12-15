@@ -1,0 +1,79 @@
+.game-layout main:has(.switch-preview) { max-width: 100rem; padding: 2rem clamp(1.25rem, 3vw, 3rem) 5rem; }
+.switch-preview { min-height: 100dvh; color: #fff0cc; }
+.switch-preview-backdrop { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.game-layout .switch-preview-backdrop { z-index: -10; }
+.switch-preview-backdrop > div:last-child { position: absolute; inset: 0; background: linear-gradient(90deg, #08131de8, #10171ce8 55%, #120f19eb), linear-gradient(0deg, #081018, transparent); }
+.switch-preview-header { display: flex; align-items: center; gap: 1rem; padding: 1.25rem clamp(1.25rem, 3vw, 3rem); }
+.switch-preview-seal { display: grid; width: 3.5rem; height: 3.5rem; flex-shrink: 0; place-items: center; border: 0.1875rem double #d0b985; border-radius: 50%; font: 0.8rem theme("fontFamily.board"); }
+.switch-preview-header strong { font-size: 1.2rem; font-weight: 850; }
+.switch-preview-header small { display: block; margin-top: 0.25rem; color: #cabb99; font: 0.55rem theme("fontFamily.board"); letter-spacing: 0.16em; }
+.switch-preview-tag { margin-left: auto; color: #e2c89d; font: 0.6rem theme("fontFamily.board"); letter-spacing: 0.1em; }
+.switch-preview-content { max-width: 100rem; margin: auto; }
+.switch-preview-header + .switch-preview-content { padding: 2rem clamp(1.25rem, 3vw, 3rem) 4rem; }
+.switch-preview-intro { margin-bottom: 2.5rem; }
+.switch-preview-kicker, .switch-preview-title-kicker { color: #d7ba82; font: 0.65rem theme("fontFamily.board"); letter-spacing: 0.16em; text-transform: uppercase; }
+.switch-preview-intro h1 { margin-top: 0.8rem; font-size: clamp(2.4rem, 4vw, 4rem); line-height: 1.08; font-weight: 750; letter-spacing: -0.035em; }
+.switch-preview-summary { max-width: 42rem; margin-top: 1rem; color: #d1d9cf; font-size: 1rem; line-height: 1.8; }
+.switch-preview-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.42fr); align-items: start; gap: 1.4rem; }
+.switch-preview-console, .switch-preview-instructions { min-width: 0; padding: 1.5rem; border: 0.0625rem solid #a692684f; border-radius: 0.4rem; background: linear-gradient(135deg, #1a2c30f5, #0b1821fa); box-shadow: 0 1rem 3rem #0006; }
+.switch-preview-panelhead { display: flex; justify-content: space-between; gap: 0.6rem; padding-bottom: 0.9rem; border-bottom: 0.0625rem solid #b5a07238; color: #c6b28b; font: 0.6rem theme("fontFamily.board"); line-height: 1.5; text-transform: uppercase; }
+.switch-preview-title { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-top: 1.5rem; }
+.switch-preview-title h2, .switch-preview-instructions h2 { margin-top: 0.6rem; font-size: 1.8rem; line-height: 1.16; font-weight: 750; }
+.switch-preview-caption { display: block; margin-top: 0.65rem; color: #bdc9bc; font-size: 0.9rem; }
+.switch-preview-gauge { display: grid; gap: 0.3rem; padding: 0.65rem 1rem; border: 0.0625rem solid #a99164; background: #071116; text-align: center; }
+.switch-preview-gauge span, .switch-preview-gauge strong { font: 0.6rem theme("fontFamily.board"); letter-spacing: 0.08em; }
+.switch-preview-gauge strong { color: #e6b38d; }
+.switch-preview-bank { position: relative; margin-top: 1.5rem; padding: 1.25rem; border: 0.25rem solid #746347; border-radius: 0.35rem; background: linear-gradient(140deg, #3f4b47, #202f30); box-shadow: inset 0 0 2rem #0008, 0 0.5rem 1rem #0007; }
+.switch-preview-bankhead { display: flex; justify-content: space-between; gap: 1rem; color: #d9c79e; font: 0.6rem theme("fontFamily.board"); letter-spacing: 0.08em; }
+.switch-preview-switches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1rem; }
+.switch-preview-channel { display: grid; grid-template-columns: 1fr auto; place-items: center; gap: 0.35rem; padding: 0.8rem; border: 0.0625rem solid #a6977155; background: #09171dbb; }
+.switch-preview-number { justify-self: start; color: #d0bb92; font: 0.7rem theme("fontFamily.board"); }
+.switch-preview-lamp { width: 0.9rem; height: 0.9rem; border: 0.125rem solid #182a25; border-radius: 50%; }
+.switch-preview-lamp.is-green { background: #9ee3a0; box-shadow: 0 0 0.7rem #65e49c; }
+.switch-preview-lamp.is-red { background: #dc8072; box-shadow: 0 0 0.6rem #de675b; }
+.switch-preview-lamp-label { grid-column: 1 / -1; color: #c8caba; font: 0.52rem theme("fontFamily.board"); letter-spacing: 0.1em; }
+.switch-preview-toggle { position: relative; grid-column: 1 / -1; width: 3.25rem; height: 5rem; border: 0.125rem solid #a19373; border-radius: 0.4rem; background: linear-gradient(90deg, #424a43, #182627, #404942); box-shadow: inset 0 0.2rem 0.7rem #0009; }
+.switch-preview-toggle::before { position: absolute; inset: 0.45rem 1.35rem; border-radius: 1rem; background: #0a1417; content: ''; }
+.switch-preview-toggle:disabled { cursor: default; }
+.switch-preview-lever { position: absolute; top: 2.45rem; left: 0.5rem; width: 2rem; height: 1.25rem; border: 0.0625rem solid #e8ddbc; border-radius: 0.25rem; background: linear-gradient(#e9dfc2, #9e937a); box-shadow: 0 0.3rem 0.35rem #0009; transition: top 180ms ease; }
+html[data-motion="reduce"] .switch-preview-lever { transition: none; }
+.switch-preview-toggle[aria-checked="true"] .switch-preview-lever { top: 0.95rem; }
+.switch-preview-position { grid-column: 1 / -1; color: #c5b99d; font: 0.55rem theme("fontFamily.board"); }
+.switch-preview-status { min-height: 1.5rem; margin-top: 1rem; color: #d1c29f; font-size: 0.85rem; }
+.switch-preview-instructions .switch-preview-kicker { margin-top: 1.6rem; }
+.switch-preview-description { margin-top: 1rem; color: #cad3c9; font-size: 0.9rem; line-height: 1.75; }
+.switch-preview-request { display: grid; gap: 0.8rem; margin-top: 1.4rem; padding: 1rem; border: 0.0625rem solid #96845e80; background: #071116; }
+.switch-preview-request span { color: #b5c3b4; font: 0.6rem theme("fontFamily.board"); line-height: 1.5; text-transform: uppercase; }
+.switch-preview-request strong { color: #efdbb4; font-size: 0.95rem; }
+.switch-preview-confirm { display: flex; justify-content: space-between; width: 100%; min-height: 3.25rem; margin-top: 1.4rem; padding: 0.9rem 1rem; border: 0.0625rem solid #fff1d2; border-radius: 0.3rem; background: linear-gradient(115deg, #fff0cc, #e7c68e); color: #182433; font-weight: 700; }
+.switch-preview-confirm:disabled { opacity: 0.55; }
+.switch-preview-note { margin-top: 1rem; color: #aab8ac; font-size: 0.75rem; line-height: 1.75; }
+.switch-preview-success { margin-top: 1rem; padding: 1rem; border: 0.0625rem solid #9ed1ac80; background: #123026; color: #d2e8d1; font-size: 0.85rem; }
+.switch-preview-success p { margin-top: 0.4rem; }
+.switch-preview-success button { margin-top: 0.8rem; color: #f4d9a5; text-decoration: underline; }
+.switch-preview-disclaimer { margin-top: 1.5rem; color: #acb7ac; font-size: 0.75rem; }
+.switch-preview-ghost { position: absolute; z-index: 1; inset: 0; display: grid; place-items: center; background: radial-gradient(ellipse at center, #0b3439bb, transparent 70%); pointer-events: none; animation: switch-preview-haunt 1.9s ease-in-out both; }
+.switch-preview-ghost svg { width: min(60%, 15rem); max-height: 90%; filter: drop-shadow(0 0 1.8rem #bce7df); }
+
+@keyframes switch-preview-haunt {
+  0%, 100% { opacity: 0; }
+  25%, 75% { opacity: 1; }
+}
+
+@media (width <= 65rem) {
+  .switch-preview-layout { grid-template-columns: 1fr; }
+}
+
+@media (width <= 35rem) {
+  .switch-preview-switches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .switch-preview-console, .switch-preview-instructions { padding: 1rem; }
+  .switch-preview-tag { display: none; }
+  .switch-preview-title { align-items: start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch-preview-ghost { animation: none; }
+  .switch-preview-lever { transition: none; }
+}
+
+html[data-motion="reduce"] .switch-preview-ghost { animation: none; }

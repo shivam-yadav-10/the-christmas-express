@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jaipur origin — design preview</title>
+  <link rel="stylesheet" href="./origin-preview.css">
+</head>
+<body data-origin="jaipur" style="--station-art: url('/assets/art/origin-jaipur.webp')">
+  <div class="scene" data-video-art="origin-jaipur" aria-hidden="true"></div><div class="shade" aria-hidden="true"></div>
+  <header>
+    <div class="brand"><span class="seal" aria-hidden="true">1225</span><div><strong>THE CHRISTMAS EXPRESS</strong><small>PASSENGER SERVICE · NO. 1225</small></div></div>
+    <a href="/#/home"><span class="home-arrow" aria-hidden="true">←</span>Journey home</a>
+  </header>
+  <main>
+    <div class="intro"><span class="chapter">The Five Departures / Jaipur</span><h1>One light will<br>let you through.</h1><p>Five signals, five lines. Only one of them is actually safe to take.</p></div>
+    <div class="layout">
+      <section aria-label="Signal gantry and lever controls">
+        <div class="board">
+          <div class="board-top"><span>JAIPUR · SIGNAL CABIN</span><span>FIVE-LINE GANTRY</span></div>
+          <div class="gantry" role="group" aria-label="Pull a line's lever">
+            <button class="signal-control red" type="button" aria-label="Line 1, red signal" aria-pressed="false" data-safe="false"><span class="signal-case" aria-hidden="true"><span class="lamp"></span><span class="lamp"></span><span class="lamp"></span></span><span class="signal-label">Line 1</span><span class="lever" aria-hidden="true"></span></button>
+            <button class="signal-control red" type="button" aria-label="Line 2, red signal" aria-pressed="false" data-safe="false"><span class="signal-case" aria-hidden="true"><span class="lamp"></span><span class="lamp"></span><span class="lamp"></span></span><span class="signal-label">Line 2</span><span class="lever" aria-hidden="true"></span></button>
+            <button class="signal-control yellow" type="button" aria-label="Line 3, yellow signal" aria-pressed="false" data-safe="false"><span class="signal-case" aria-hidden="true"><span class="lamp"></span><span class="lamp"></span><span class="lamp"></span></span><span class="signal-label">Line 3</span><span class="lever" aria-hidden="true"></span></button>
+            <button class="signal-control green" type="button" aria-label="Line 4, green signal" aria-pressed="false" data-safe="true"><span class="signal-case" aria-hidden="true"><span class="lamp"></span><span class="lamp"></span><span class="lamp"></span></span><span class="signal-label">Line 4</span><span class="lever" aria-hidden="true"></span></button>
+            <button class="signal-control red" type="button" aria-label="Line 5, red signal" aria-pressed="false" data-safe="false"><span class="signal-case" aria-hidden="true"><span class="lamp"></span><span class="lamp"></span><span class="lamp"></span></span><span class="signal-label">Line 5</span><span class="lever" aria-hidden="true"></span></button>
+          </div>
+          <p class="object-caption" id="lever-feedback" role="status">Pull the lever for the line you trust.</p>
+        </div>
+        <aside class="note"><small>Cabin instruction</small><p>The gantry holds five signals. Choose a line and pull its lever. Only the safe line will lock over.</p></aside>
+      </section>
+      <section class="answer passenger-lights" aria-labelledby="instruction">
+        <div class="answer-heading"><span>Passenger instruction</span><span>Jaipur / Origin</span></div>
+        <h2 id="instruction">Find the safe signal.</h2>
+        <p>Keep your discovery. The signal box will need it, and the other passengers will need you.</p>
+        <label for="answer">Your answer</label><input id="answer" placeholder="SIGNAL ?" maxlength="40" autocomplete="off" aria-describedby="preview-status" disabled>
+        <button class="submit" type="button" disabled>Confirm departure <span aria-hidden="true">→</span></button>
+        <div class="hint"><button type="button" disabled>A nudge from the conductor</button><small>Up to 3 hints</small></div>
+        <span class="preview" id="preview-status">DESIGN PREVIEW · LEVERS DEMO ONLY · NO SUBMISSION</span>
+      </section>
+    </div>
+    <p class="caption">Five stations. Five instructions. One train that cannot leave without you.</p>
+    <nav class="preview-nav" aria-label="Design previews"><a href="./origin-previews.html">All five origin previews →</a></nav>
+  </main>
+  <script type="module" src="./origin-preview-interactions.tsx"></script>
+  <script type="module" src="./video-background.tsx"></script>
+</body>
+</html>

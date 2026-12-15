@@ -1,0 +1,5 @@
+.art-video-background { position: absolute; inset: 0; overflow: hidden; }
+.art-video-background > :where(div) { position: absolute; inset: 0; }
+.art-video-background :where(picture, img) { width: 100%; height: 100%; }
+.art-video-background img { display: block; object-fit: cover; }
+.art-video-error { position: fixed; z-index: 20; bottom: 1rem; left: 1rem; max-width: calc(100% - 2rem); margin: 0; padding: 0.75rem 1rem; border: 0.0625rem solid #d6ba7e; background: #091520; color: #fff0cc; font: 0.8rem var(--journey-font-body); }

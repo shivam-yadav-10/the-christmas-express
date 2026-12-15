@@ -1,0 +1,117 @@
+import { describe, expect, it } from 'vitest';
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { AppRoutes } from '../src/App';
+import { MAX_TEAM_KEY_LENGTH, normalizeTeamKey, teamKeyClaimId, teamKeyProblem } from '../src/game/teamKey';
+import { createFakeApi, makeTeam } from './fakeTeamApi';
+import { renderWithProviders } from './render';
+
+describe('team key helper', () => {
+  it('ignores case and spaces', () => {
+    expect(normalizeTeamKey(' ab12 - cd34 ')).toBe('AB12-CD34');
+  });
+
+  it('accepts letters, numbers and dashes', () => {
+    expect(teamKeyProblem('ab12-cd34')).toBeNull();
+  });
+
+  it.each([
+    ['', 'empty'],
+    ['   ', 'empty'],
+    ['KEY_ONE', 'characters'],
+    ['KEY!', 'characters'],
+    ['A'.repeat(MAX_TEAM_KEY_LENGTH + 1), 'length'],
+  ])('flags %j as %s', (value, problem) => {
+    expect(teamKeyProblem(value)).toBe(problem);
+  });
+
+  it('names the login claim by the hash of the normalized key, so case and spaces never matter', async () => {
+    const claim = await teamKeyClaimId('demo-one');
+    expect(claim).toMatch(/^[0-9a-f]{64}$/);
+    expect(await teamKeyClaimId('  DEMO-ONE ')).toBe(claim);
+    expect(await teamKeyClaimId('DEMO-TWO')).not.toBe(claim);
+  });
+});
+
+describe('login page', () => {
+  const key = 'DEMO-ONE';
+  const team = makeTeam();
+
+  function renderLogin(options: Parameters<typeof createFakeApi>[0] = { keys: { [key]: team } }) {
+    const api = createFakeApi(options);
+    renderWithProviders(<AppRoutes />, { route: '/login', motion: 'reduce', api });
+    return api;
+  }
+
+  it('shows the reservation form on the night platform', () => {
+    renderLogin();
+    expect(screen.getByRole('heading', { level: 1, name: 'Reserve your seat' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Team key')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Board the train' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /back to the platform/i })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('region', { name: 'Booking office board' })).toHaveTextContent(/booking office/i);
+  });
+
+  it('asks for a key when the field is empty, without contacting the database', async () => {
+    const api = renderLogin();
+    await userEvent.click(screen.getByRole('button', { name: 'Board the train' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Show your team key at the window to board.');
+    expect(screen.getByLabelText('Team key')).toHaveAttribute('aria-invalid', 'true');
+    expect(api.calls).toEqual([]);
+  });
+
+  it('rejects characters that cannot be in a key', async () => {
+    const api = renderLogin();
+    await userEvent.type(screen.getByLabelText('Team key'), 'bad key!');
+    await userEvent.click(screen.getByRole('button', { name: 'Board the train' }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/letters, numbers and dashes only/i);
+    expect(api.calls).toEqual([]);
+  });
+
+  it('clears the message as soon as the player edits the key', async () => {
+    renderLogin();
+    await userEvent.click(screen.getByRole('button', { name: 'Board the train' }));
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Team key'), 'A');
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByLabelText('Team key')).not.toHaveAttribute('aria-invalid');
+  });
+
+  it('says so when the key opens no door', async () => {
+    renderLogin();
+    await userEvent.type(screen.getByLabelText('Team key'), 'WRONG-KEY');
+    await userEvent.click(screen.getByRole('button', { name: 'Board the train' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('That key does not open any door.');
+    expect(screen.getByRole('button', { name: 'Board the train' })).toBeEnabled();
+  });
+
+  it('explains the three-device limit', async () => {
+    renderLogin({ keys: { [key]: team }, fullKeys: [key] });
+    await userEvent.type(screen.getByLabelText('Team key'), key);
+    await userEvent.click(screen.getByRole('button', { name: 'Board the train' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/cannot take another device/i);
+  });
+
+  it('signs in with a key typed in lower case and sends the team to its first screen', async () => {
+    const api = renderLogin();
+    await userEvent.type(screen.getByLabelText('Team key'), 'demo-one');
+    await userEvent.click(screen.getByRole('button', { name: 'Board the train' }));
+    expect(await screen.findByRole('dialog', { name: 'The Boarding Call trailer' })).toBeInTheDocument();
+    expect(api.calls).toEqual(['signIn', 'loadSnapshot']);
+  });
+
+  it('shows a busy state and blocks a second press while signing in', async () => {
+    const api = createFakeApi({ keys: { [key]: team } });
+    let release: () => void = () => undefined;
+    const original = api.signIn.bind(api);
+    api.signIn = (rawKey) => new Promise((resolve) => (release = () => resolve(original(rawKey))));
+    renderWithProviders(<AppRoutes />, { route: '/login', motion: 'reduce', api });
+    await userEvent.type(screen.getByLabelText('Team key'), key);
+    await userEvent.click(screen.getByRole('button', { name: 'Board the train' }));
+    const busy = await screen.findByRole('button', { name: /checking your reservation/i });
+    expect(busy).toBeDisabled();
+    expect(screen.getByLabelText('Team key')).toBeDisabled();
+    release();
+    await waitFor(() => expect(screen.getByRole('dialog', { name: 'The Boarding Call trailer' })).toBeInTheDocument());
+  });
+});

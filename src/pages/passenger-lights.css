@@ -1,0 +1,19 @@
+.passenger-lights { position: relative; }
+.passenger-lights::before, .passenger-lights::after { position: absolute; inset: -0.2rem; border-radius: 0.6rem; pointer-events: none; content: ''; }
+
+.passenger-lights::before {
+  background:
+    radial-gradient(ellipse at center, #fff4cd 0 12%, #e6bd73 18% 24%, transparent 32%) top left / 2.5rem 0.6rem repeat-x,
+    radial-gradient(ellipse at center, #fff4cd 0 12%, #e6bd73 18% 24%, transparent 32%) bottom left / 2.5rem 0.6rem repeat-x,
+    radial-gradient(ellipse at center, #fff4cd 0 12%, #e6bd73 18% 24%, transparent 32%) top left / 0.6rem 2.5rem repeat-y,
+    radial-gradient(ellipse at center, #fff4cd 0 12%, #e6bd73 18% 24%, transparent 32%) top right / 0.6rem 2.5rem repeat-y;
+}
+
+.passenger-lights::after {
+  background:
+    radial-gradient(ellipse at center, #f4cf8280, transparent 65%) top left / 2.5rem 0.8rem repeat-x,
+    radial-gradient(ellipse at center, #f4cf8280, transparent 65%) bottom left / 2.5rem 0.8rem repeat-x,
+    radial-gradient(ellipse at center, #f4cf8280, transparent 65%) top left / 0.8rem 2.5rem repeat-y,
+    radial-gradient(ellipse at center, #f4cf8280, transparent 65%) top right / 0.8rem 2.5rem repeat-y;
+  filter: blur(0.3rem);
+}

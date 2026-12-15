@@ -1,0 +1,12 @@
+@layer components {
+  .home-wordmark { display: flex; align-items: center; gap: 1rem; max-width: 100%; font-family: var(--journey-font-body); font-size: clamp(1rem, 1.5vw, 1.35rem); font-weight: 850; line-height: 1.2; letter-spacing: 0.07em; color: var(--journey-cream); text-shadow: 0 0.125rem 0.5rem #000, 0 0 1.5rem rgb(231 198 142 / 24%); }
+  .home-wordmark small { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.5rem; font-family: var(--journey-font-board); font-size: 0.58rem; font-weight: 500; line-height: 1.6; letter-spacing: 0.16em; color: #e7d8b8; }
+  .home-wordmark small::before { width: 1.8rem; height: 0.0625rem; flex-shrink: 0; background: var(--journey-gold); content: ""; }
+  .home-brand-emblem { display: grid; flex-shrink: 0; width: 3.5rem; aspect-ratio: 1; place-items: center; font-family: var(--journey-font-board); font-size: 0.85rem; font-weight: 600; letter-spacing: 0.02em; color: var(--journey-cream); border: 0.1875rem double var(--journey-gold); border-radius: 50%; box-shadow: inset 0 0 1rem rgb(231 198 142 / 10%), 0 0 1.5rem rgb(231 198 142 / 12%); }
+  .puzzle-header { position: relative; z-index: 10; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem 2rem; width: 100%; max-width: 100rem; margin-inline: auto; padding: 1.25rem clamp(1.25rem, 4vw, 3rem); }
+  .puzzle-return { margin-left: auto; }
+  .puzzle-return a { display: inline-flex; min-height: var(--journey-control-height); align-items: center; gap: 0.8rem; padding-block: 0.5rem; font-size: 0.9rem; font-weight: 750; color: var(--journey-cream); text-decoration: none; transition: color 0.2s; }
+  .puzzle-return-arrow { display: inline-block; font-size: 1.65rem; line-height: 1; transition: transform 0.2s; }
+  .puzzle-return a:hover { color: #fff8e6; }
+  .puzzle-return a:is(:hover, :focus-visible) .puzzle-return-arrow { transform: scale(1.25); }
+}

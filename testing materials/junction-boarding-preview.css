@@ -1,0 +1,20 @@
+@font-face { font-family: Nunito; src: url('/node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2') format('woff2'); font-weight: 200 1000; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #061019; color: #fff0cc; font-family: Nunito, sans-serif; }
+.boarding-preview { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 100dvh; overflow: hidden; background: #091520; }
+.boarding-header { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; width: 100%; max-width: 100rem; margin-inline: auto; padding: 1.5rem 4%; }
+.boarding-brand { display: flex; align-items: center; gap: 1rem; color: inherit; text-decoration: none; }
+.boarding-brand strong { font-size: 1.2rem; letter-spacing: 0.06em; }
+.boarding-brand small { display: block; margin-top: 0.4rem; color: #d7c79f; font: 0.55rem monospace; letter-spacing: 0.15em; }
+.boarding-seal { display: grid; width: 3.5rem; height: 3.5rem; flex-shrink: 0; place-items: center; border: 0.1875rem double #d6ba7e; border-radius: 50%; font: 1rem monospace; }
+.boarding-preview-label { color: #d1c5aa; font: 0.6rem monospace; text-transform: uppercase; letter-spacing: 0.12em; }
+.boarding-brand:focus-visible { outline: 0.1875rem solid #ffe6aa; outline-offset: 0.25rem; }
+.boarding-preview .boarding-scene { position: fixed; }
+
+@media (width <= 48rem) {
+  .boarding-header { padding: 1.25rem; }
+  .boarding-brand { gap: 0.7rem; }
+  .boarding-brand strong { font-size: 0.85rem; }
+  .boarding-brand small { font-size: 0.45rem; }
+  .boarding-seal { width: 2.8rem; height: 2.8rem; font-size: 0.8rem; }
+}

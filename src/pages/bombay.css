@@ -1,0 +1,82 @@
+.game-layout main:has(.bombay-page) { max-width: 100rem; padding: 2rem clamp(1.25rem, 3vw, 3rem) 5rem; }
+.bombay-page { color: #fff0cc; }
+.bombay-backdrop { position: fixed; inset: 0; z-index: -10; pointer-events: none; }
+.bombay-backdrop-shade { position: absolute; inset: 0; background: linear-gradient(90deg, #08131de8, #10171cde 55%, #120f19e8), linear-gradient(0deg, #081018, transparent 80%); }
+.bombay-weather { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.bombay-glass { position: absolute; inset: 0; }
+.bombay-droplet { position: absolute; border-radius: 48% 52% 50% 50%; background: radial-gradient(ellipse at 32% 22%, #e8faffbb 0%, #b4e5ef55 18%, #6592a72b 50%, #162b3b66 76%); box-shadow: inset -0.035rem -0.05rem 0.07rem #d3f5ff80, 0 0.04rem 0.09rem #030b15b0; }
+.bombay-droplet-running { animation: bombay-glass-run linear infinite; }
+.bombay-droplet-running::before { position: absolute; bottom: 60%; left: 30%; width: 40%; height: 2rem; background: linear-gradient(transparent, #c0e8ed30); content: ''; }
+
+@keyframes bombay-glass-run {
+  0%, 15% { transform: translateY(0); }
+  70%, 100% { transform: translateY(4rem); }
+}
+
+.bombay-weather[data-motion="reduce"] .bombay-droplet-running { animation: none; }
+.bombay-heading { max-width: 50rem; margin-bottom: 2.5rem; }
+.bombay-kicker, .bombay-section-kicker { color: #d7ba82; font: 0.65rem theme("fontFamily.board"); letter-spacing: 0.16em; text-transform: uppercase; }
+.bombay-heading h1 { margin-top: 0.8rem; font-size: clamp(2.4rem, 4vw, 4rem); line-height: 1.08; font-weight: 750; letter-spacing: -0.035em; }
+.bombay-intro { max-width: 41rem; margin-top: 1rem; color: #d1d9cf; font-size: 1rem; line-height: 1.8; }
+.bombay-storage-warning { margin-top: 1rem; padding: 0.8rem; border: 0.0625rem solid #e1ad87; border-radius: 0.3rem; background: #4c2225; color: #ffd1c7; font-size: 0.9rem; }
+.bombay-columns { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.3fr) minmax(0, 0.85fr); align-items: start; gap: 1.4rem; }
+.bombay-panel { min-width: 0; padding: 1.35rem; border: 0.0625rem solid #a692684f; border-radius: 0.4rem; background: linear-gradient(135deg, #1a2c30f5, #0b1821fa); box-shadow: 0 1rem 3rem #0006; }
+.bombay-panel-header { display: flex; justify-content: space-between; gap: 0.6rem; padding-bottom: 0.9rem; border-bottom: 0.0625rem solid #b5a07238; color: #c6b28b; font: 0.6rem theme("fontFamily.board"); line-height: 1.5; letter-spacing: 0.07em; text-transform: uppercase; }
+.bombay-panel .bombay-section-kicker { margin-top: 1.5rem; }
+.bombay-panel h2 { margin-top: 0.8rem; color: #fff0cc; font-size: 1.65rem; line-height: 1.2; font-weight: 750; }
+.bombay-caption { margin-top: 0.7rem; color: #bdc9bc; font-size: 0.85rem; line-height: 1.7; }
+.bombay-log-display { margin-top: 1.5rem; padding: 1rem; border: 0.125rem solid #77674a; background: #071116; box-shadow: inset 0 0 1.5rem #0009; }
+.bombay-log-display-heading { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; padding-bottom: 0.8rem; border-bottom: 0.0625rem solid #8a9b8238; color: #b6c4b4; font: 0.6rem theme("fontFamily.board"); text-transform: uppercase; }
+.bombay-log-display dl { margin-top: 0.5rem; }
+.bombay-log-display dl > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; padding: 0.8rem 0; border-bottom: 0.0625rem solid #8a9b822e; font: 0.67rem theme("fontFamily.board"); line-height: 1.5; text-transform: uppercase; }
+.bombay-log-display dl > div:last-child { border-bottom: 0; }
+.bombay-log-display dt { color: #b5c3b4; }
+.bombay-log-display dd { color: #e8c19a; text-align: right; }
+.bombay-log-display .bombay-time { color: #ffdfa3; font-size: 1.05rem; }
+.bombay-log-footer { display: flex; align-items: center; gap: 0.9rem; margin-top: 1.5rem; color: #b9c3b5; font: 0.65rem theme("fontFamily.board"); line-height: 1.8; text-transform: uppercase; }
+.bombay-log-footer > span { display: grid; width: 3rem; height: 3rem; flex-shrink: 0; place-items: center; border: 0.0625rem solid #ab9469; border-radius: 50%; color: #dfc699; font-size: 1.2rem; }
+.bombay-log-footer strong { color: #e4d1aa; }
+.bombay-archive-heading { display: flex; justify-content: space-between; align-items: end; gap: 1rem; }
+.bombay-archive-heading > span { color: #cfb47d; font-size: 2rem; }
+.bombay-poster { margin-top: 1.3rem; padding: 1rem; border: 0.0625rem solid #fff0c973; background: #dbc8a4; color: #302d29; box-shadow: 0 0.6rem 1.8rem #0007; }
+.bombay-poster-heading { display: grid; gap: 0.4rem; padding: 0.5rem 0 0.9rem; border-bottom: 0.125rem double #665239; text-align: center; text-transform: uppercase; }
+.bombay-poster-heading span, .bombay-poster-footer { color: #665840; font: 0.55rem theme("fontFamily.board"); letter-spacing: 0.12em; }
+.bombay-poster-heading strong { color: #56342d; font-family: Georgia, serif; font-size: clamp(1.3rem, 2vw, 2rem); letter-spacing: 0.04em; }
+.bombay-adverts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; margin-top: 0.75rem; }
+.bombay-advert { position: relative; min-width: 0; min-height: 11rem; overflow: hidden; padding: 0.75rem; border: 0.0625rem solid #5b473a; background: #ead9b5; color: #3a302a; }
+.bombay-advert-cola { background: #d5b9a2; color: #58342d; }
+.bombay-advert-tailors { background: #c8c8a9; color: #30453c; }
+.bombay-advert-bazaar { background: #e5cda2; color: #593a28; }
+.bombay-advert-talkies { background: #c9b0a7; color: #493039; }
+.bombay-advert-meta { display: flex; justify-content: space-between; gap: 0.3rem; padding-bottom: 0.4rem; border-bottom: 0.0625rem solid currentcolor; font: 0.55rem theme("fontFamily.board"); letter-spacing: 0.05em; text-transform: uppercase; }
+.bombay-advert-eyebrow { margin-top: 0.8rem; font: 0.52rem theme("fontFamily.board"); letter-spacing: 0.08em; text-transform: uppercase; }
+.bombay-advert h3 { max-width: 13rem; margin-top: 0.45rem; font-family: Georgia, serif; font-size: clamp(1rem, 1.35vw, 1.35rem); line-height: 1.05; font-weight: 700; }
+.bombay-advert-body { position: relative; z-index: 1; max-width: 14rem; margin-top: 0.6rem; font-size: 0.75rem; line-height: 1.5; }
+.bombay-advert-ornament { position: absolute; right: 0.5rem; bottom: 0.15rem; opacity: 0.2; font-size: 2.8rem; }
+.bombay-poster-footer { margin-top: 0.75rem; text-align: center; text-transform: uppercase; }
+.bombay-instruction { margin-top: 0.9rem; color: #cad3c9; font-size: 0.9rem; line-height: 1.75; }
+.bombay-request { display: grid; gap: 0.8rem; margin-top: 1.4rem; padding: 1rem; border: 0.0625rem solid #96845e80; background: #071116; }
+.bombay-request span { color: #b5c3b4; font: 0.6rem theme("fontFamily.board"); line-height: 1.5; text-transform: uppercase; }
+.bombay-request strong { color: #efdbb4; font-size: 0.95rem; }
+.bombay-dispatch .bombay-answer-form { max-width: none; margin-top: 1.2rem; padding: 0; border-radius: 0; background: none; color: #fff0cc; box-shadow: none; }
+.bombay-answer-form::before, .bombay-answer-form::after { display: none; }
+.bombay-answer-form label { color: #e4d7b8; }
+.bombay-answer-form input { border: 0.0625rem solid #9eae9e70; background: #07121b; color: #fff0cc; font-size: 1rem; }
+.bombay-answer-form input::placeholder { color: #a5aea4; }
+.bombay-answer-form [role="alert"] { background: #4c2225; color: #ffd1c7; }
+.bombay-answer-form button[type="submit"] { border: 0.0625rem solid #fff1d2; border-radius: 0.3rem; background: linear-gradient(115deg, #fff0cc, #e7c68e); color: #182433; font-family: theme("fontFamily.body"); font-size: 0.9rem; letter-spacing: normal; text-transform: none; box-shadow: none; }
+
+@media (width <= 70rem) {
+  .bombay-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bombay-dispatch { grid-column: 1 / -1; }
+}
+
+@media (width <= 42rem) {
+  .bombay-columns { grid-template-columns: minmax(0, 1fr); }
+  .bombay-dispatch { grid-column: auto; }
+  .bombay-panel { padding: 1rem; }
+}
+
+@media (width <= 30rem) {
+  .bombay-adverts { grid-template-columns: minmax(0, 1fr); }
+}

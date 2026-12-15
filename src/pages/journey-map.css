@@ -1,0 +1,107 @@
+@layer components {
+  .journey-map-invitation { display: flex; align-items: center; gap: 1.5rem; width: 100%; padding: 1.5rem 2rem; text-align: left; color: #fff0cc; background: linear-gradient(110deg, #1d302d, #0d1b20); border: 0.0625rem solid #bba47570; border-radius: 0.4rem; transition: border-color 0.2s, box-shadow 0.2s; }
+  .journey-map-invitation:hover { border-color: #e7c68e; box-shadow: 0 0 2rem #e7c68e12; }
+  .journey-map-invitation-title { display: block; font-size: clamp(1.3rem, 2vw, 1.8rem); font-weight: 700; }
+  .journey-map-invitation-title span { margin-left: 1rem; }
+  .journey-map-invitation small { display: block; margin-top: 0.5rem; font-size: 0.8rem; line-height: 1.6; color: #b6c3b9; }
+  .journey-map-miniature { display: flex; flex-shrink: 0; width: 4.5rem; height: 3.5rem; transform: rotate(-8deg); }
+  .journey-map-miniature span { flex: 1; border: 0.0625rem solid #d5bd8c; background: repeating-linear-gradient(145deg, transparent 0 0.7rem, #d5bd8c55 0.7rem 0.8rem), #304039; }
+  .journey-map-miniature span:nth-child(2) { transform: skewY(16deg); background-color: #172a28; }
+  .railway-map-dialog { position: fixed; inset: 0; width: min(64rem, calc(100% - 3rem)); max-width: none; max-height: 92dvh; margin: auto; padding: 0; overflow: auto; border: none; border-radius: 0.5rem; color: #eee5ce; background: transparent; color-scheme: dark; perspective: 100rem; }
+  .railway-map-dialog::backdrop { background: #02080bd9; backdrop-filter: blur(0.35rem); }
+  .railway-map-sheet { position: relative; overflow: hidden; margin: auto; padding: clamp(1rem, 2.5vw, 2rem); border: 0.1875rem double #c2ae7b99; border-radius: 0.5rem; background: linear-gradient(90deg, transparent 33%, #0005 33.3%, #e8d4a418 33.6%, transparent 34.2%, transparent 66%, #0005 66.5%, #e8d4a418 66.8%, transparent 67.4%), repeating-linear-gradient(3deg, #ddc89b03 0 0.0625rem, transparent 0.0625rem 0.3rem), radial-gradient(ellipse at center, #3c514555, transparent 75%), #142427; box-shadow: inset 0 0 5rem #0007, 0 1rem 4rem #0008; transform-origin: center; animation: railway-unfold 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .railway-map-sheet::before, .railway-map-sheet::after { position: absolute; z-index: 5; top: 0; bottom: 0; width: 33.4%; border-inline: 0.0625rem solid #c2ae7b44; background: linear-gradient(110deg, #1d3331, #0d1d21); pointer-events: none; content: ""; animation: railway-leaf-open 0.75s ease-out both; }
+  .railway-map-sheet::before { left: 0; transform-origin: right center; }
+  .railway-map-sheet::after { right: 0; transform-origin: left center; }
+  .railway-map-dialog[data-closing="true"] .railway-map-sheet { animation: railway-fold 0.48s ease-in both; }
+  .railway-map-dialog[data-closing="true"] .railway-map-sheet::before, .railway-map-dialog[data-closing="true"] .railway-map-sheet::after { animation: railway-leaf-open 0.48s ease-in reverse both; }
+  .railway-map-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5rem; }
+  .railway-map-eyebrow { font-family: theme("fontFamily.board"); font-size: 0.6rem; line-height: 1.8; letter-spacing: 0.15em; text-transform: uppercase; color: #cbb98d; }
+  .railway-map-header h2 { margin-top: 0.6rem; font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 700; letter-spacing: -0.035em; color: #fff0cc; }
+  .railway-map-description { max-width: 32rem; margin-top: 0.6rem; font-size: 0.85rem; line-height: 1.8; color: #b6c1b6; }
+  .railway-map-close, .railway-map-refresh { min-height: 2.75rem; padding: 0.5rem 0.8rem; border: 0.0625rem solid #bca57780; border-radius: 0.25rem; font-size: 0.85rem; font-weight: 700; color: #fff0cc; background: #0b191d; }
+  .railway-map-close { flex-shrink: 0; }
+  .railway-map-close-icon { margin-left: 0.6rem; font-size: 1.25rem; }
+  .railway-map-close:hover, .railway-map-refresh:hover { border-color: #fff0cc; }
+  .railway-map-refresh:disabled { opacity: 0.5; cursor: wait; }
+  .railway-map-status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; margin-top: 1.5rem; padding-block: 0.85rem; border-block: 0.0625rem solid #cbb98d44; font-family: theme("fontFamily.board"); font-size: 0.6rem; letter-spacing: 0.1em; color: #cbb98d; }
+  .railway-map-landscape { position: relative; height: clamp(25rem, 45vh, 32rem); margin-block: 1.25rem; isolation: isolate; }
+  .railway-map-illustration { position: absolute; width: 100%; height: 100%; }
+  .railway-map-terrain { fill: none; stroke: #b2bfa0; stroke-width: 1; stroke-opacity: 0.16; }
+  .railway-map-terrain .railway-map-river { stroke: #8eabb6; stroke-width: 9; stroke-opacity: 0.25; }
+  .railway-map-terrain .railway-map-woodland, .railway-map-terrain .railway-map-village { stroke: #d3ca9c; stroke-opacity: 0.45; stroke-width: 1.5; }
+  .railway-map-track-bed { fill: none; stroke: #c5ac78; stroke-width: 11; stroke-opacity: 0.15; }
+  .railway-map-track { fill: none; stroke: #c5ac78; stroke-width: 2; stroke-dasharray: 4 5; }
+  .railway-map-compass { fill: #c5ac7822; stroke: #c5ac78; }
+  .railway-map-compass text { fill: #c5ac78; stroke: none; font-size: 0.8rem; font-family: theme("fontFamily.board"); }
+  .railway-map-stops { position: absolute; inset: 8.6% 0 -8.6%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, 25%); }
+  .railway-map-stop { position: relative; min-width: 0; padding-inline: 0.5rem; text-align: center; }
+  .railway-map-stop:nth-child(4) { grid-area: 2 / 3; }
+  .railway-map-stop:nth-child(5) { grid-area: 2 / 2; }
+  .railway-map-stop:nth-child(6) { grid-area: 2 / 1; }
+  .railway-map-stop:nth-child(7) { grid-area: 3 / 1; }
+  .railway-map-stop:nth-child(8) { grid-area: 3 / 2; }
+  .railway-map-stop:nth-child(9) { grid-area: 3 / 3; }
+  .railway-map-stop:nth-child(10) { grid-area: 4 / 3; }
+  .railway-map-stop:nth-child(11) { grid-area: 4 / 2; }
+  .railway-map-stop:nth-child(12) { grid-area: 4 / 1; }
+  .railway-map-stop a { display: flex; flex-direction: column; align-items: center; max-width: 17rem; margin-inline: auto; border-radius: 0.25rem; }
+  .railway-map-stop-complete, .railway-map-stop-current { z-index: 3; }
+  .railway-map-node { display: grid; width: 2.4rem; height: 2.4rem; place-items: center; margin: -1.2rem auto 0.65rem; border: 0.1875rem double #bca577; border-radius: 50%; font-family: theme("fontFamily.board"); font-size: 0.7rem; color: #e7d5ab; background: #152b2a; }
+  .railway-map-stop-name { font-size: clamp(0.8rem, 1.5vw, 1.1rem); font-weight: 700; line-height: 1.4; color: #eee2c3; }
+  .railway-map-stop small { margin-top: 0.4rem; font-size: 0.65rem; line-height: 1.5; color: #b0c1ad; }
+  .railway-map-stop-current .railway-map-node { color: #172529; background: #f0d7a3; box-shadow: 0 0 0 0.35rem #e7c68e16, 0 0 2rem #e7c68e44; }
+  .railway-map-stop a:hover .railway-map-stop-name { color: #fff5df; text-decoration: underline; text-underline-offset: 0.2rem; }
+  .railway-map-stop-hidden .railway-map-node { border-style: dashed; opacity: 0.12; filter: blur(0.15rem); }
+  .railway-map-stop-hidden::after { position: absolute; z-index: 2; top: -2.5rem; left: -30%; width: 160%; height: 145%; background: radial-gradient(ellipse at 30% 40%, #a1b9b479, transparent 62%), radial-gradient(ellipse at 65% 55%, #688988b3, transparent 67%), radial-gradient(ellipse at center, #294345e6, transparent 74%); filter: blur(0.6rem); pointer-events: none; content: ""; animation: railway-mist-drift 9s ease-in-out infinite alternate; }
+  .railway-map-stop-hidden:nth-child(even)::after { animation-delay: -4s; animation-direction: alternate-reverse; }
+  .railway-map-unknown { position: absolute; z-index: 2; top: 45%; left: 20%; width: 60%; text-align: center; font-size: clamp(1rem, 2vw, 1.4rem); font-style: italic; letter-spacing: 0.1em; color: #dce2c984; text-shadow: 0 0.125rem 0.5rem #102025; pointer-events: none; }
+  .railway-map-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding-top: 1.25rem; border-top: 0.0625rem solid #cbb98d44; }
+  .railway-map-footer p { font-size: 0.8rem; line-height: 1.8; color: #bdc5b7; }
+  .railway-map-colophon { font-family: theme("fontFamily.board"); font-size: 0.5rem; letter-spacing: 0.1em; color: #a7ad98; }
+  .railway-map-dialog[data-reduced-motion="true"] .railway-map-sheet { animation: railway-map-fade 0.15s ease-out both; }
+  .railway-map-dialog[data-reduced-motion="true"][data-closing="true"] .railway-map-sheet { animation: railway-map-fade 0.14s ease-in reverse both; }
+  .railway-map-dialog[data-reduced-motion="true"] .railway-map-sheet::before, .railway-map-dialog[data-reduced-motion="true"] .railway-map-sheet::after { display: none; }
+  .railway-map-dialog[data-reduced-motion="true"] .railway-map-stop-hidden::after { animation: none; }
+
+  @media (width <= 42rem) {
+    .journey-map-invitation { gap: 1rem; padding: 1.25rem 1rem; }
+    .journey-map-miniature { width: 3rem; height: 2.5rem; }
+    .railway-map-dialog { width: calc(100% - 1rem); max-height: 94dvh; }
+    .railway-map-header { flex-direction: column-reverse; gap: 1rem; }
+    .railway-map-close { align-self: flex-end; }
+    .railway-map-status { font-size: 0.5rem; }
+    .railway-map-stop { padding-inline: 0.15rem; }
+    .railway-map-stop small { font-size: 0.6rem; }
+    .railway-map-unknown { font-size: 0.85rem; }
+    .railway-map-landscape { height: 30rem; }
+  }
+
+  @keyframes railway-unfold {
+    0% { opacity: 0; transform: rotateX(18deg) scale(0.3, 0.7); }
+    35% { opacity: 1; transform: rotateX(8deg) scale(0.36, 0.95); }
+    70% { transform: rotateX(-2deg) scale(0.75, 1); }
+    100% { opacity: 1; transform: rotateX(0) scale(1); }
+  }
+
+  @keyframes railway-fold {
+    0% { opacity: 1; transform: rotateX(0) scale(1); }
+    55% { opacity: 1; transform: rotateX(8deg) scale(0.36, 0.95); }
+    100% { opacity: 0; transform: rotateX(18deg) scale(0.3, 0.7); }
+  }
+
+  @keyframes railway-leaf-open {
+    0%, 30% { opacity: 1; transform: rotateY(0); }
+    85%, 100% { opacity: 0; transform: rotateY(85deg); }
+  }
+
+  @keyframes railway-mist-drift {
+    from { transform: translate(-3%, -2%) scale(0.97); }
+    to { transform: translate(3%, 2%) scale(1.05); }
+  }
+
+  @keyframes railway-map-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}

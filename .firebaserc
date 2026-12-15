@@ -1,0 +1,7 @@
+{
+  "projects": {
+    "default": "demo-christmas-express",
+    "test": "PLACEHOLDER-test-project-id",
+    "event": "PLACEHOLDER-event-project-id"
+  }
+}

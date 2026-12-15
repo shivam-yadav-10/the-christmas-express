@@ -1,0 +1,46 @@
+node_modules/
+dist/
+coverage/
+
+# Private answer key and anything like it (never commit or publish)
+ANSWER-KEY.md
+*ANSWER-KEY*
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.admin-sdk.json
+private/
+
+# Firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+*-debug.log
+
+# Raw generated images (the optimized files in assets/art/ are committed).
+# Web-ready videos in assets/video/ are committed; keep local video masters out of future commits.
+# damaged-poster.png is imported directly by BombayPoster.tsx and must stay.
+assets/art/source/*.png
+assets/art/source/*.mp4
+assets/video/*.encoding.mp4
+!assets/art/source/damaged-poster.png
+
+# Unused optimized art (see docs/asset-audit.md). Only the dev-only /style-guide shows
+# these; the live game falls back to placeholders. Regenerate with `npm run art:optimize`.
+assets/art/landscape-*
+assets/art/package-1225-xmas*
+assets/art/texture-envelope*
+assets/art/texture-luggage-tag*
+assets/art/train-exterior*
+assets/art/train-interior-front*
+assets/art/train-interior-room*
+
+# Local visual checks
+testing materials/screenshots/
+
+# Editors
+.idea/
+.DS_Store

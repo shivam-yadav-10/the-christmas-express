@@ -1,0 +1,367 @@
+rules_version = '2';
+
+// The Christmas Express: security rules.
+//
+// Design (see docs/data-model.md):
+//  * Answers live in `answers/{step}` and are never readable by the browser. These rules read them
+//    internally and compare a salted SHA-256 of the submitted answer, so a team cannot mark a step
+//    solved without the right answer, and cannot download the answers to work them out offline.
+//  * A team can only change its own `teamState`, and only in three ways: join a device, solve the
+//    next step in order, or take a hint. Every other write is denied.
+//  * Rewards (punch positions, hidden words) are readable only after the step that earns them is solved.
+//  * Organizers are users with the custom claim `organizer: true` (set by the seed script).
+//
+// Rules read other documents with get(). Each get() is billed as a read, so solving a step costs
+// about 3 reads (config, answer, and sometimes the shared journey). Wrong guesses cost 1-2.
+//
+// Known limits of this approach (accepted for a friendly internal event):
+//  * A player who writes a script can spam wrong guesses and burn the daily read quota.
+//  * Hint text ships in the app (it is not secret); only the hint counters are enforced here.
+//  * `journey/shared` is organizer-write only, except for five narrow team transitions: a team
+//    marking its own origin verified (verifyingOwnOrigin()), the Junction (completingJunction()),
+//    the Ghost Passenger reveal (revealingGhost()), the Ghost team's redemption
+//    (reversingOverride()), and the Network (completingNetwork()). See docs/data-model.md.
+//  * `organizer/assignment` (only that one document, not the rest of `organizer/*`) is readable by
+//    any signed-in team: revealingGhost() needs the real Ghost team id in the write itself, since a
+//    rule can check a value but not invent one, and there are no Cloud Functions here to do it
+//    instead. See docs/data-model.md, "Why the Ghost assignment is readable".
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function organizer() {
+      return signedIn() && 'organizer' in request.auth.token && request.auth.token.organizer == true;
+    }
+
+    // ---------------------------------------------------------------- login claims
+    // One document per team key, named by the SHA-256 of the key. The key cannot be listed or guessed
+    // from the name; knowing the key lets a device look up which team it belongs to.
+    match /teamKeyClaims/{keyHash} {
+      allow get: if signedIn();
+      allow list, write: if false;
+    }
+
+    // ---------------------------------------------------------------- shared, read-only for teams
+    match /config/{doc} {
+      allow read: if signedIn();
+      allow write: if organizer();
+    }
+
+    match /journey/{doc} {
+      allow read: if signedIn();
+      allow write: if organizer()
+        || (doc == 'shared' && (verifyingOwnOrigin() || completingJunction() || revealingGhost() || markingOverrideReady() || reversingOverride() || completingNetwork()));
+
+      // Each transition carries the acting team's id (`verifiedBy`, `completedBy`, ...), so the
+      // rule can look up that team and check its membership and progress. Every write is limited to
+      // its transition fields; Network adds one distinct contributor id rather than toggling a flag.
+
+      // A team marks its own origin verified once it has solved Puzzle 1. Spec: "store
+      // origin-level verified outputs separately from individual team progress" (several teams
+      // can share an origin).
+      function verifyingOwnOrigin() {
+        let before = resource.data;
+        let after = request.resource.data;
+        let teamId = after.verifiedBy;
+        let team = get(/databases/$(database)/documents/teamState/$(teamId)).data;
+        // .get(key, default) only guards a missing key, not a missing map to call it on, so a
+        // document seeded without `origins`, or without this origin yet, is treated as "not verified".
+        let beforeOrigins = before.get('origins', {});
+        let beforeEntry = beforeOrigins.get(team.origin, {});
+        let afterEntry = after.origins.get(team.origin, {});
+        return signedIn()
+          && request.auth.uid in team.assignedUids
+          && 'origin' in team.solved
+          && after.diff(before).affectedKeys().hasOnly(['origins', 'verifiedBy'])
+          && beforeEntry.get('verified', false) == false
+          && afterEntry.get('verified', false) == true
+          && afterEntry.get('forceReleased', false) == beforeEntry.get('forceReleased', false)
+          && after.origins.diff(beforeOrigins).affectedKeys().hasOnly([team.origin]);
+      }
+
+      // Puzzle 2: any signed-in team that has reached the Junction may submit the five control
+      // values and the ticket-letter layer. The values themselves are never read from the client;
+      // they travel the same way an answer does, hashed and checked against answers/junction.
+      function completingJunction() {
+        let before = resource.data;
+        let after = request.resource.data;
+        let teamId = after.completedBy;
+        let team = get(/databases/$(database)/documents/teamState/$(teamId)).data;
+        let variants = get(/databases/$(database)/documents/answers/junction).data.variants;
+        let variant = variants['all'];
+        return signedIn()
+          && request.auth.uid in team.assignedUids
+          && 'origin' in team.solved
+          && before.junction.complete == false
+          && after.diff(before).affectedKeys().hasOnly(['junction', 'completedBy', 'junctionCheck'])
+          && after.junction.complete == true
+          && hashing.sha256(variant.salt + ':' + after.junctionCheck).toHexString().lower() in variant.hashes;
+      }
+
+      // Puzzle 6: the first team to solve the Ghost Station triggers the simultaneous reveal. The
+      // Ghost team's identity is pre-assigned privately (organizer/assignment, Task 16) and copied
+      // here only at the moment of reveal, never before.
+      function revealingGhost() {
+        let before = resource.data;
+        let after = request.resource.data;
+        let teamId = after.revealedBy;
+        let team = get(/databases/$(database)/documents/teamState/$(teamId)).data;
+        let assignment = get(/databases/$(database)/documents/organizer/assignment).data;
+        return signedIn()
+          && request.auth.uid in team.assignedUids
+          && 'ghost-station' in team.solved
+          && before.ghost.revealed == false
+          && after.diff(before).affectedKeys().hasOnly(['ghost', 'revealedBy'])
+          && after.ghost.revealed == true
+          && after.ghost.teamId == assignment.ghostTeamId
+          && after.ghost.reversed == before.ghost.reversed
+          && after.ghost.diff(before.ghost).affectedKeys().hasOnly(['revealed', 'teamId']);
+      }
+
+      function markingOverrideReady() {
+        let before = resource.data;
+        let after = request.resource.data;
+        let teamId = after.overrideReadyBy;
+        let team = get(/databases/$(database)/documents/teamState/$(teamId)).data;
+        let assignment = get(/databases/$(database)/documents/organizer/assignment).data;
+        return signedIn() && request.auth.uid in team.assignedUids && team.active == true
+          && teamId == assignment.ghostTeamId && 'ghost-station' in team.solved
+          && before.ghost.revealed == true && before.ghost.get('ready', false) == false
+          && after.diff(before).affectedKeys().hasOnly(['ghost', 'overrideReadyBy'])
+          && after.ghost.diff(before.ghost).affectedKeys().hasOnly(['ready'])
+          && after.ghost.ready == true;
+      }
+
+      function reversingOverride() {
+        let before = resource.data;
+        let after = request.resource.data;
+        let teamId = after.reversedBy;
+        let team = get(/databases/$(database)/documents/teamState/$(teamId)).data;
+        let assignment = get(/databases/$(database)/documents/organizer/assignment).data;
+        let variant = get(/databases/$(database)/documents/answers/override).data.variants['all'];
+        let attempt = getAfter(/databases/$(database)/documents/overrideAttempts/$(teamId)).data;
+        return signedIn()
+          && request.auth.uid in team.assignedUids
+          && team.active == true && 'ghost-station' in team.solved
+          && teamId == assignment.ghostTeamId
+          && before.ghost.revealed == true
+          && before.ghost.get('ready', false) == true
+          && before.ghost.reversed == false
+          && after.diff(before).affectedKeys().hasOnly(['ghost', 'reversedBy'])
+          && after.ghost.reversed == true
+          && after.ghost.diff(before.ghost).affectedKeys().hasOnly(['reversed'])
+          && attempt.submittedAt == request.time
+          && attempt.answer is string && attempt.answer.size() <= 1000
+          && hashing.sha256(variant.salt + ':' + attempt.answer).toHexString().lower() in variant.hashes;
+      }
+
+      // Brutal Challenge 1: each transform adds one distinct non-Ghost team. Completion is
+      // derived from the contributor count, so concurrent arrayUnion writes cannot lose it.
+      function completingNetwork() {
+        let before = resource.data;
+        let after = request.resource.data;
+        let teamId = after.networkCompletedBy;
+        let team = get(/databases/$(database)/documents/teamState/$(teamId)).data;
+        let assignment = get(/databases/$(database)/documents/organizer/assignment).data;
+        let previousContributors = before.network.get('contributors', []);
+        let contributors = after.network.contributors;
+        return signedIn()
+          && request.auth.uid in team.assignedUids
+          && teamId != assignment.ghostTeamId
+          && 'network' in team.solved
+          && before.ghost.reversed == true
+          && after.diff(before).affectedKeys().hasOnly(['network', 'networkCompletedBy'])
+          && after.network.diff(before.network).affectedKeys().hasOnly(['contributors'])
+          && !(teamId in previousContributors)
+          && contributors.size() == previousContributors.size() + 1
+          && contributors.toSet() == previousContributors.toSet().union([teamId].toSet());
+      }
+    }
+
+    match /overrideAttempts/{teamId} {
+      allow read: if organizer();
+      allow create, update: if signedIn()
+        && request.auth.uid in get(/databases/$(database)/documents/teamState/$(teamId)).data.assignedUids
+        && get(/databases/$(database)/documents/organizer/assignment).data.ghostTeamId == teamId
+        && get(/databases/$(database)/documents/journey/shared).data.ghost.reversed == false
+        && getAfter(/databases/$(database)/documents/journey/shared).data.ghost.reversed == true
+        && request.resource.data.keys().hasOnly(['answer', 'submittedAt'])
+        && request.resource.data.answer is string
+        && request.resource.data.answer.size() <= 1000
+        && request.resource.data.submittedAt == request.time;
+      allow delete: if organizer();
+    }
+
+    match /finale/{doc} {
+      allow read: if signedIn();
+      // The winner is recorded once, by whichever team gets there first: Firestore's own create
+      // semantics (the document must not already exist) make this a race with exactly one winner.
+      // Every other finale document (if any are added later) stays organizer-write only.
+      allow create: if organizer() || (doc == 'winner' && claimingVictory());
+      allow update, delete: if organizer();
+
+      function claimingVictory() {
+        let after = request.resource.data;
+        let teamId = after.teamId;
+        let team = get(/databases/$(database)/documents/teamState/$(teamId)).data;
+        return signedIn()
+          && request.auth.uid in team.assignedUids
+          && 'deadmans-brake' in team.solved
+          && after.keys().hasOnly(['teamId', 'teamName', 'finishedAt'])
+          && after.finishedAt == request.time;
+      }
+    }
+
+    // ---------------------------------------------------------------- server-only
+    // Salted answer hashes. Not readable by teams; the rules below read them on their behalf.
+    match /answers/{step} {
+      allow read: if organizer();
+      allow write: if false;
+    }
+
+    match /organizer/assignment {
+      // The Ghost team's identity must stay out of `journey/shared` until the reveal, but the
+      // reveal itself is a client write (there are no Cloud Functions in this project), and a
+      // client write can only carry a value the client already has. Letting every signed-in team
+      // read this one document is what makes revealingGhost() able to copy the real value across
+      // instead of a value the triggering client invented; nothing here is shown anywhere in the
+      // app before the reveal screen shows it to everyone anyway.
+      allow read: if signedIn();
+      allow write: if organizer();
+    }
+
+    match /organizer/{path=**} {
+      allow read, write: if organizer();
+    }
+
+    // ---------------------------------------------------------------- one team
+    match /teamState/{teamId} {
+
+      // The order every team follows. Mirrors STEP_ORDER in src/game/steps.ts.
+      function stepOrder() {
+        return ['prologue', 'envelope', 'ticket', 'origin', 'vanishing', 'bombay', 'missing-coach', 'ghost-station', 'network', 'last-ticket', 'deadmans-brake'];
+      }
+
+      function isMember(data) {
+        return signedIn() && request.auth.uid in data.assignedUids;
+      }
+
+      function configData() {
+        return get(/databases/$(database)/documents/config/main).data;
+      }
+
+      function sharedData() {
+        return get(/databases/$(database)/documents/journey/shared).data;
+      }
+
+      // The scheduled moment that opens a step. Empty string means "no schedule" (Brutal 2, Deadman's Brake).
+      function releaseKey(step) {
+        return step in ['envelope', 'ticket'] ? 'prologue' : (step in ['last-ticket', 'deadmans-brake'] ? '' : step);
+      }
+
+      // Held beats opened beats the clock. A key with no time set stays closed.
+      function released(step) {
+        return releaseKey(step) == ''
+          || (!(releaseKey(step) in configData().get('held', []))
+              && (releaseKey(step) in configData().get('opened', [])
+                  || (releaseKey(step) in configData().releases && request.time >= configData().releases[releaseKey(step)])));
+      }
+
+      // Facts about the whole game that a step needs first.
+      function sharedOk(step) {
+        return step == 'vanishing' ? sharedData().junction.complete == true
+          : (step == 'network' ? sharedData().ghost.reversed == true
+          : (step == 'last-ticket' ? sharedData().ghost.reversed == true
+          : true));
+      }
+
+      // The salted hash of the submitted answer must be one of the stored hashes for this team.
+      // Which variant applies: a team-specific one if present, else the origin's (Puzzle 1), else `all`.
+      function answerMatches(step, before, after) {
+        let variants = get(/databases/$(database)/documents/answers/$(step)).data.variants;
+        let variant = teamId in variants
+          ? variants[teamId]
+          : ((step == 'origin' && before.origin in variants) ? variants[before.origin] : variants['all']);
+        return (step != 'envelope' || teamId in variants)
+          && after.answerCheck.step == step
+          && after.answerCheck.value is string
+          && (step != 'envelope' || after.answerCheck.value.matches('^[a-z0-9]{16}$'))
+          && hashing.sha256(variant.salt + ':' + after.answerCheck.value).toHexString().lower() in variant.hashes;
+      }
+
+      function answerOk(step, before, after) {
+        return step == 'ticket' || answerMatches(step, before, after);
+      }
+
+      // A device signs in as this team: it may add itself (at most three devices) and stamp lastSeenAt.
+      function joining() {
+        let before = resource.data;
+        let after = request.resource.data;
+        return signedIn()
+          && before.active == true
+          && after.diff(before).affectedKeys().hasOnly(['assignedUids', 'lastSeenAt'])
+          && request.auth.uid in after.assignedUids
+          && after.assignedUids.size() <= 3
+          && after.assignedUids.size() == after.assignedUids.toSet().size()
+          && after.assignedUids.toSet() == before.assignedUids.toSet().union([request.auth.uid].toSet())
+          && (!('lastSeenAt' in after.diff(before).affectedKeys()) || after.lastSeenAt == request.time);
+      }
+
+      // Complete exactly the next step, at server time, with a correct answer, once it is open.
+      function solving() {
+        let before = resource.data;
+        let after = request.resource.data;
+        let n = before.solved.size();
+        // The finale always follows the Last Ticket, whether or not the team took the network step.
+        let step = 'last-ticket' in before.solved ? 'deadmans-brake' : (n == 8 && after.solved[n] == 'last-ticket' ? 'last-ticket' : stepOrder()[n]);
+        return isMember(before)
+          && before.active == true
+          && after.diff(before).affectedKeys().hasOnly(['solved', 'stepTimes', 'attempts', 'answerCheck', 'lastSeenAt'])
+          && after.solved.size() == n + 1
+          && (n == 0 || after.solved[0:n] == before.solved)
+          && after.solved[n] == step
+          && !(step in before.solved)
+          && after.stepTimes.diff(before.stepTimes).affectedKeys().hasOnly([step])
+          && after.stepTimes[step] == request.time
+          && released(step)
+          && sharedOk(step)
+          && answerOk(step, before, after);
+      }
+
+      // One hint for the step the team is on, within the per-step and per-team limits.
+      function buyingHint() {
+        let before = resource.data;
+        let after = request.resource.data;
+        let step = 'last-ticket' in before.solved ? 'deadmans-brake' : stepOrder()[before.solved.size()];
+        return isMember(before)
+          && before.active == true
+          && after.diff(before).affectedKeys().hasOnly(['hints', 'lastSeenAt'])
+          && after.hints.diff(before.hints).affectedKeys().hasOnly(['total', 'byStep'])
+          && after.hints.total == before.hints.total + 1
+          && after.hints.total <= 12
+          && after.hints.byStep.diff(before.hints.byStep).affectedKeys().hasOnly([step])
+          && after.hints.byStep[step] == before.hints.byStep.get(step, 0) + 1
+          && after.hints.byStep[step] <= 3;
+      }
+
+      allow get: if organizer() || isMember(resource.data);
+      allow list: if organizer();
+      allow create, delete: if organizer();
+      allow update: if organizer() || joining() || solving() || buyingHint();
+
+      // Rewards are visible only to the team that has solved the step that earns them.
+      match /rewards/{step} {
+        allow get: if organizer()
+          || (signedIn()
+              && request.auth.uid in get(/databases/$(database)/documents/teamState/$(teamId)).data.assignedUids
+              && step in get(/databases/$(database)/documents/teamState/$(teamId)).data.solved);
+        allow list: if organizer();
+        allow write: if organizer();
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+.game-layout:has(.junction-intro) > .puzzle-header { position: absolute; inset: 0 0 auto; }
+.game-layout main:has(.junction-intro) { max-width: none; margin: 0; padding: 0; }
+.junction-intro { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 100dvh; padding-top: 7rem; overflow: hidden; background: #040a0e; color: #fff0cc; }
+.junction-intro-art, .junction-intro-shade { position: absolute; z-index: -2; inset: 0; }
+.junction-intro-art { transform: scale(1.06); transition: opacity 3s ease-in-out, transform 24s linear; }
+.junction-intro[data-shot="0"] .junction-intro-art { transform: scale(1); }
+.junction-intro-shade { z-index: -1; background: linear-gradient(0deg, #03090f 5%, #03090fbd 40%, #03090f26 80%, #03090f80); }
+.junction-intro-mist { position: absolute; z-index: -1; inset: 10% -30% 0; background: radial-gradient(ellipse at 30% 50%, #acc5ca26, transparent 40%), radial-gradient(ellipse at 70% 75%, #a1bdc42b, transparent 40%); pointer-events: none; animation: junction-mist 18s ease-in-out infinite alternate; }
+.junction-intro-copy { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 3rem 1.5rem clamp(3rem, 10dvh, 7rem); text-align: center; animation: junction-copy 2.5s ease-in-out both; }
+.junction-intro-kicker { color: #d9bf8e; font: 0.6rem theme("fontFamily.board"); letter-spacing: 0.25em; text-transform: uppercase; }
+.junction-intro-copy h2 { margin-top: 1rem; font-size: clamp(1.8rem, 4vw, 3.2rem); font-weight: 750; line-height: 1.2; text-wrap: balance; text-shadow: 0 0.15rem 1rem #000; }
+.junction-intro-detail { max-width: 35rem; margin-top: 1rem; color: #e2dccc; line-height: 1.8; text-wrap: pretty; }
+.junction-intro-controls { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; padding: 0.5rem 1.5rem 1.5rem; }
+.junction-intro[data-finished="true"] .junction-intro-copy { padding-bottom: 1.5rem; }
+.junction-intro[data-finished="true"] .junction-intro-controls { padding-bottom: clamp(3rem, 10dvh, 7rem); }
+.junction-intro-controls .btn-primary { max-width: 100%; text-align: center; }
+.junction-intro-skip { min-height: 2.75rem; padding: 0.5rem 1rem; font-size: 0.85rem; }
+.junction-intro-skip span { margin-left: 0.5rem; color: #abaeaa; font-size: 0.65rem; }
+
+@keyframes junction-mist {
+  from { transform: translateX(-8%); }
+  to { transform: translateX(8%); }
+}
+
+@keyframes junction-copy {
+  from { opacity: 0; transform: translateY(0.5rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.junction-intro[data-motion="reduce"] * { animation: none; transition: none; }
+.junction-intro[data-finished="true"] .junction-intro-mist { animation: none; }

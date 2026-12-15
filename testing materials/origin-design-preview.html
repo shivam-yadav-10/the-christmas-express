@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hyderabad origin — design preview</title>
+  <link rel="stylesheet" href="/src/pages/passenger-lights.css">
+  <style>
+    @font-face { font-family: Nunito; src: url('/node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2') format('woff2'); font-weight: 200 1000; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Nunito, sans-serif; background: #08131e; color: #fff0cc; }
+    .scene { position: fixed; inset: 0; z-index: -2; background: url('/assets/art/origin-hyderabad.webp') center / cover; }
+    .shade { position: fixed; inset: 0; z-index: -1; background: linear-gradient(180deg, #06111cd9, transparent 30%, #07111aab 75%, #07111a), linear-gradient(90deg, #07111a80, transparent 60%, #07111ab3); }
+    header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding: 1.5rem 4%; }
+    .brand { display: flex; align-items: center; gap: 1rem; }
+    .seal { display: grid; width: 3.5rem; aspect-ratio: 1; place-items: center; border: 0.1875rem double #e7c68e; border-radius: 50%; font-family: monospace; }
+    .brand strong { font-size: 1.3rem; letter-spacing: 0.07em; }
+    .brand small { display: block; margin-top: 0.4rem; font: 0.6rem monospace; letter-spacing: 0.15em; color: #dfcfaa; }
+    a { color: #fff0cc; text-decoration: none; font-weight: 750; }
+    a span { font-size: 1.6rem; margin-right: 0.7rem; }
+    main { max-width: 90rem; margin: auto; padding: 2rem 4% 3rem; }
+    .chapter { font: 0.65rem monospace; letter-spacing: 0.2em; text-transform: uppercase; color: #e7c68e; }
+    .intro { max-width: 42rem; }
+    h1 { margin: 0.7rem 0 0; font-size: clamp(2.5rem, 4vw, 4rem); line-height: 1.12; letter-spacing: -0.03em; font-weight: 750; }
+    .intro p { max-width: 34rem; color: #eee6d5; font-size: 1rem; line-height: 1.8; text-shadow: 0 0.125rem 0.5rem #000; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.8fr); gap: clamp(2rem, 6vw, 6rem); align-items: end; margin-top: 2rem; }
+    .board { position: relative; padding: 1.5rem; border: 0.3rem solid #564c38; outline: 0.0625rem solid #b8a071; border-radius: 0.4rem; background: linear-gradient(135deg, #26302c, #0c1519 55%); box-shadow: inset 0 0 2rem #0008, 0 1rem 3rem #0008; }
+    .board::before, .board::after { position: absolute; top: 0.5rem; width: 0.25rem; height: 0.25rem; border-radius: 50%; background: #b7a278; content: ''; }
+    .board::before { left: 0.5rem; } .board::after { right: 0.5rem; }
+    .board-top { display: flex; justify-content: space-between; padding-bottom: 1rem; font: 0.65rem monospace; letter-spacing: 0.15em; color: #bfb797; border-bottom: 0.0625rem solid #a08a5738; }
+    table { width: 100%; margin-top: 0.8rem; border-collapse: separate; border-spacing: 0 0.45rem; font-family: monospace; text-align: center; }
+    th { padding-bottom: 0.5rem; color: #b4b69f; font-size: 0.6rem; letter-spacing: 0.18em; font-weight: 400; }
+    td { padding: 0.48rem 0.7rem; font-size: clamp(1.1rem, 2vw, 1.55rem); letter-spacing: 0.15em; color: #f2e5c4; background: linear-gradient(#1f2828 49%, #060c10 50%, #111b20 52%); border: 0.0625rem solid #4c51473d; }
+    td:first-child { width: 38%; } .changed td { color: #e9bf78; }
+    .board-note { margin: 1rem 0 0; font-size: 0.8rem; line-height: 1.6; color: #c1c4b2; }
+    .note { max-width: 28rem; margin: 1.25rem 0 0 1rem; padding: 1rem 1.4rem; background: linear-gradient(115deg, #f1e4c6, #d1bb91); color: #293333; border-radius: 0.15rem; transform: rotate(-2deg); box-shadow: 0 0.75rem 2rem #0005; }
+    .note small { font: 0.55rem monospace; letter-spacing: 0.15em; text-transform: uppercase; color: #665a45; }
+    .note p { margin: 0.5rem 0 0; font-size: 0.85rem; line-height: 1.65; }
+    .answer { padding: 1.6rem 1.8rem; background: linear-gradient(135deg, #172e34ed, #0a171feb); border: 0.0625rem solid #aa95736b; border-radius: 0.5rem; box-shadow: 0 1rem 3rem #0006; backdrop-filter: blur(0.45rem); }
+    .answer-heading { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 0.0625rem solid #bba27338; }
+    .answer-heading span { font: 0.6rem monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #c8b791; }
+    h2 { margin: 1.25rem 0 0.5rem; font-size: 1.65rem; font-weight: 750; }
+    .answer p { font-size: 0.9rem; line-height: 1.8; color: #c6d0ca; }
+    label { display: block; margin-top: 1.5rem; margin-bottom: 0.5rem; font-size: 0.8rem; font-weight: 750; }
+    input { width: 100%; min-height: 3.2rem; padding: 0.8rem; border: 0.0625rem solid #9eae9e70; border-radius: 0.3rem; background: #07121b; color: #fff0cc; font: 1rem monospace; }
+    button { cursor: pointer; font-family: inherit; }
+    .submit { width: 100%; min-height: 3.2rem; margin-top: 0.8rem; padding: 0.8rem 1rem; display: flex; justify-content: space-between; border: 0.0625rem solid #fff1d2; border-radius: 0.3rem; background: linear-gradient(115deg, #fff0cc, #e7c68e); color: #182433; font-size: 0.85rem; font-weight: 800; }
+    .hint { display: flex; justify-content: space-between; gap: 1rem; padding-top: 1.2rem; margin-top: 1.2rem; border-top: 0.0625rem solid #bba27338; color: #e7d4ad; font-size: 0.8rem; }
+    .hint button { padding: 0; color: inherit; border: 0; background: none; font-size: inherit; }
+    .hint small { color: #a8b9b4; }
+    .caption { text-align: right; margin-top: 2rem; color: #d2c3a3; font-size: 0.8rem; font-style: italic; }
+    .preview { display: inline-block; margin-top: 1rem; padding: 0.4rem 0.7rem; color: #bbcabf; background: #07121bc9; font: 0.55rem monospace; letter-spacing: 0.1em; }
+    :focus-visible { outline: 0.125rem solid #fff0cc; outline-offset: 0.25rem; }
+    @media (max-width: 50rem) { .layout { grid-template-columns: 1fr; gap: 2rem; } main { padding-inline: 1.25rem; } header { padding-inline: 1.25rem; } .brand strong { font-size: 1rem; } .brand small { font-size: 0.5rem; } .scene { background-position: 58% center; } .answer { padding: 1.4rem; } .note { margin-left: 0; } .caption { text-align: left; } }
+  </style>
+</head>
+<body>
+  <div class="scene" data-video-art="origin-hyderabad" aria-hidden="true"></div><div class="shade" aria-hidden="true"></div>
+  <header>
+    <div class="brand"><span class="seal" aria-hidden="true">1225</span><div><strong>THE CHRISTMAS EXPRESS</strong><small>PASSENGER SERVICE · NO. 1225</small></div></div>
+    <a href="/#/home"><span aria-hidden="true">←</span>Journey home</a>
+  </header>
+  <main>
+    <div class="intro"><span class="chapter">The Five Departures / Hyderabad</span><h1>Every departure<br>begins with a signal.</h1><p>Your place on the Express is waiting. But the platform on your ticket is no longer the one on the board.</p></div>
+    <div class="layout">
+      <section aria-label="Departure board and station note">
+        <div class="board">
+          <div class="board-top"><span>HYDERABAD · DEPARTURES</span><span>CONTROL / 01</span></div>
+          <table aria-label="Departure board"><thead><tr><th>PLATFORM</th><th>TRAIN</th></tr></thead><tbody><tr><td>1</td><td>0417</td></tr><tr><td>2</td><td>2203</td></tr><tr><td>3</td><td>1856</td></tr><tr><td>5</td><td>0632</td></tr><tr><td>6</td><td>1340</td></tr><tr class="changed"><td>1225</td><td>CHANGED</td></tr></tbody></table>
+          <p class="board-note">The departure board is working. Christmas Express 1225 is not.</p>
+        </div>
+        <aside class="note"><small>Station master's note</small><p>Every platform in use tonight is listed, except one. That is the platform 1225 has moved to.</p></aside>
+      </section>
+      <section class="answer passenger-lights" aria-labelledby="instruction">
+        <div class="answer-heading"><span>Passenger instruction</span><span>01 / 05 origins</span></div>
+        <h2 id="instruction">Find the missing platform.</h2>
+        <p>Keep your discovery. The signal box will need it, and the other passengers will need you.</p>
+        <label for="answer">Your answer</label><input id="answer" placeholder="PLATFORM ?" autocomplete="off">
+        <button class="submit" type="button">Confirm departure <span aria-hidden="true">→</span></button>
+        <div class="hint"><button type="button">A nudge from the conductor</button><small>Up to 3 hints</small></div>
+        <span class="preview">DESIGN PREVIEW · CONTROLS NOT CONNECTED</span>
+      </section>
+    </div>
+    <p class="caption">Five stations. Five instructions. One train that cannot leave without you.</p>
+  </main>
+  <script type="module" src="./video-background.tsx"></script>
+</body>
+</html>

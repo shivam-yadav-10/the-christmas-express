@@ -1,0 +1,64 @@
+.origin-page-hyderabad .origin-columns { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 0; margin-top: 1rem; }
+.origin-page-hyderabad .origin-answer { display: none; }
+
+.origin-page-hyderabad[data-inspected="true"] .origin-intro,
+.origin-page-hyderabad[data-inspected="true"] .origin-objects,
+.origin-page-hyderabad .origin-caption { display: none; }
+.origin-page-hyderabad[data-inspected="true"] .origin-answer { display: block; width: min(100%, 36rem); margin: 8dvh auto; animation: hy-reveal 1.5s ease-out both; }
+.origin-page-hyderabad[data-entrance="ready"]:not([data-inspected="true"]) > .origin-intro { display: none; }
+.hy-interlock { position: relative; width: min(100%, 68rem); margin: 0 auto; padding: clamp(1rem, 2.5vw, 2rem); border: 0.0625rem solid #b29b685c; border-radius: 1rem; background: radial-gradient(ellipse at 30% 0, #263d39db, transparent 70%), linear-gradient(145deg, #102126f5, #080f15f7); color: #e9dec6; box-shadow: inset 0 0 0 0.3rem #030b0e60, 0 1.5rem 5rem #0006; }
+.hy-console-label { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; color: #c9b788; font: 0.6rem monospace; letter-spacing: 0.13em; text-transform: uppercase; }
+.hy-service { padding: 0.4rem 0.65rem; border: 0.0625rem solid #baa46a52; border-radius: 0.2rem; background: #d6b5680a; }
+.hy-interlock header h2 { margin: 1rem 0 0.5rem; color: #f0e2c8; font: clamp(1.7rem, 3vw, 2.6rem) Georgia, serif; }
+.hy-interlock header > p { color: #aab9b2; font-size: 0.85rem; line-height: 1.7; }
+.hy-progress { display: flex; justify-content: space-between; gap: 0.4rem; margin: 1.5rem 0 0.75rem; padding-block: 0.75rem; border-block: 0.0625rem solid #bba27326; }
+.hy-progress span { color: #758780; font: 0.6rem monospace; }
+.hy-progress [data-active="true"] { color: #e5c27b; }
+.hy-console-body { display: grid; grid-template-columns: minmax(0, 1fr) 13rem; align-items: center; gap: 1rem; }
+.hy-map-scroll { min-width: 0; padding: 0.5rem; border: 0.0625rem solid #a4bca51a; border-radius: 0.6rem; background: radial-gradient(ellipse at 50% 40%, #34574830, transparent 75%), repeating-linear-gradient(0deg, transparent 0 1.95rem, #9fb89d08 1.95rem 2rem), repeating-linear-gradient(90deg, transparent 0 1.95rem, #9fb89d08 1.95rem 2rem), #06111480; box-shadow: inset 0 0 3rem #0005; }
+.hy-map { display: block; width: 100%; max-height: 25rem; user-select: none; }
+.hy-rail-bed { fill: none; stroke: #030b10; stroke-width: 8; stroke-linecap: round; }
+.hy-rail { fill: none; stroke: #8cae9c70; stroke-width: 2; stroke-linecap: round; }
+.hy-broken { stroke: #e67463; stroke-width: 4; stroke-dasharray: 6 8; }
+.hy-route-halo { fill: none; stroke: #d7ac5730; stroke-width: 12; stroke-linecap: round; pointer-events: none; }
+.hy-pencil { fill: none; stroke: #d8b977; stroke-width: 3; stroke-linecap: round; pointer-events: none; filter: drop-shadow(0 0 0.2rem #e1bf7670); }
+.hy-tested { stroke: #e4f4ce; filter: drop-shadow(0 0 0.35rem #d3efb78c); }
+.hy-train { fill: #fff9e3; stroke: #e6c576; stroke-width: 2; filter: drop-shadow(0 0 0.5rem #ffbd51); }
+.hy-status { min-height: 2.8rem; margin: 1rem 0; color: #c7d0c3; font-size: 0.85rem; line-height: 1.7; }
+.hy-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+.hy-interlock button { min-height: 2.75rem; padding: 0.7rem 1rem; border: 0.0625rem solid #bba27366; border-radius: 0.3rem; background: #0a1a22; color: #fff0cc; font-size: 0.8rem; }
+.hy-actions button:first-child { border-color: #dac089a6; background: linear-gradient(135deg, #8b744938, #433c252b); }
+.hy-interlock :where(button:disabled) { opacity: 0.4; cursor: not-allowed; }
+.hy-interlock .hy-anchor { display: grid; width: 100%; height: 100%; min-height: 0; place-items: center; padding: 0; border: none; border-radius: 50%; background: transparent; cursor: pointer; }
+.hy-anchor span { width: 1rem; height: 1rem; border: 0.125rem solid #9fae96; border-radius: 50%; background: radial-gradient(circle, #597b68 0 20%, #10251f 25% 60%, #263c32 65%); box-shadow: 0 0 0 0.2rem #081410, 0 0 0 0.25rem #b4ba8a30; }
+.hy-anchor:where(:not(:disabled)) span { border-color: #edcc8c; box-shadow: 0 0 0 0.2rem #081410, 0 0 0 0.25rem #d5bd7460, 0 0 0.9rem #c7b17430; }
+.hy-anchor:where([aria-pressed="true"]) span { background: #efc775; box-shadow: 0 0 0.7rem #e8c78880; }
+.hy-interlock .hy-anchor:where(:not(:disabled):hover) { background: #e5c27b30; }
+.hy-interlock .hy-anchor:focus-visible { outline: 0.15rem solid #ffe2a1; outline-offset: -0.15rem; }
+.hy-platform-heading { display: grid; gap: 0.4rem; margin-bottom: 0.8rem; color: #cdbc94; font: 0.65rem monospace; line-height: 1.6; text-transform: uppercase; }
+.hy-platform-heading :where(span + span) { color: #82988e; font: 0.65rem sans-serif; text-transform: none; }
+.hy-platforms { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.35rem; }
+.hy-interlock .hy-platform { display: flex; min-width: 0; min-height: 2.75rem; align-items: center; justify-content: center; gap: 0.3rem; padding: 0.3rem; border-color: #546a604d; background: #071116b3; color: #c3ccbd; font: 0.7rem monospace; }
+.hy-platform-lamp { width: 0.3rem; height: 0.3rem; flex-shrink: 0; border-radius: 50%; background: #42534a; }
+.hy-platform[aria-pressed="true"] { border-color: #d2b776; }
+.hy-interlock .hy-lit { opacity: 1; border-color: #eac57b; background: #dbb66d24; color: #ffe2a1; }
+.hy-lit .hy-platform-lamp { background: #ffe2a1; box-shadow: 0 0 0.5rem #ffbd51; }
+.hy-keyboard { margin-top: 1rem; color: #879d94; font-size: 0.7rem; line-height: 1.7; }
+
+@keyframes hy-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (width <= 43.75rem) {
+  .hy-console-body { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+  .hy-map { max-height: none; }
+  .hy-platform-heading { margin-top: 0.5rem; }
+  .hy-actions button { flex: 1; }
+  .hy-actions button:first-child { flex-basis: 100%; }
+  .hy-status { font-size: 0.8rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .origin-page-hyderabad[data-inspected="true"] .origin-answer { animation: none; }
+}

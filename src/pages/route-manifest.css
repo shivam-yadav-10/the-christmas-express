@@ -1,0 +1,111 @@
+.game-layout main:has(.manifest-page) { max-width: 100rem; padding: 2rem clamp(1.25rem, 3vw, 3rem) 5rem; }
+.manifest-page { min-height: 80dvh; color: #fff0cc; }
+.manifest-backdrop { position: fixed; inset: 0; z-index: -10; overflow: hidden; pointer-events: none; }
+.manifest-backdrop-shade { position: absolute; inset: 0; background: linear-gradient(90deg, #06111dee, #06111dcc 50%, #06111de8), linear-gradient(0deg, #061019, transparent 80%); }
+.manifest-weather { position: absolute; inset: 0; overflow: hidden; }
+.manifest-rain { position: absolute; inset: 0; opacity: 0.75; }
+.manifest-rain canvas { display: block; width: 100%; height: 100%; }
+.manifest-lightning { position: absolute; inset: 0; background: radial-gradient(ellipse at 70% 8%, #c3dbf250, #a5c4db18 45%, transparent 85%); opacity: 0; animation: manifest-lightning-glow 0.9s ease-in-out both; }
+
+@keyframes manifest-lightning-glow {
+  0%, 100% { opacity: 0; }
+  25% { opacity: 1; }
+}
+.manifest-heading { max-width: 46rem; margin: 0 auto 2.5rem; text-align: center; }
+.manifest-eyebrow { color: #d7ba82; font: 0.65rem theme("fontFamily.board"); letter-spacing: 0.16em; text-transform: uppercase; }
+.manifest-heading h1 { margin-top: 0.8rem; font-size: clamp(2.4rem, 4vw, 4rem); line-height: 1.08; font-weight: 750; letter-spacing: -0.035em; }
+.manifest-intro { max-width: 39rem; margin-top: 1rem; margin-inline: auto; color: #d1d9cf; font-size: 1rem; line-height: 1.8; }
+.manifest-columns { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 0.85fr); align-items: start; gap: 1.4rem; }
+.manifest-page[data-motion="full"] .manifest-heading { transition: transform 1800ms cubic-bezier(0.22, 1, 0.36, 1); }
+.manifest-page[data-entrance="intro"] .manifest-heading { transform: translate(var(--manifest-center-x, 0), var(--manifest-center-y, 0)); transition: none; }
+.manifest-page[data-motion="full"] .manifest-heading h1 { animation: manifest-reveal 1800ms 900ms ease-out both; }
+.manifest-page[data-motion="full"] .manifest-intro { animation: manifest-reveal 1800ms 2700ms ease-out both; }
+:where(.manifest-page[data-motion="full"] .manifest-heading) .manifest-eyebrow { animation: manifest-reveal 1800ms 900ms ease-out both; }
+.manifest-page:not([data-entrance="ready"]) .manifest-columns { visibility: hidden; opacity: 0; }
+.manifest-page[data-entrance="ready"][data-motion="full"] .manifest-columns { animation: manifest-reveal 1800ms ease-out both; }
+
+@keyframes manifest-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.manifest-panel { min-width: 0; padding: 1.35rem; border: 0.0625rem solid #a692684f; border-radius: 0.4rem; background: linear-gradient(135deg, #1a2c30f2, #0b1821f5); box-shadow: 0 1rem 3rem #0006; }
+.manifest-panel-heading { display: flex; justify-content: space-between; gap: 0.6rem; padding-bottom: 0.9rem; border-bottom: 0.0625rem solid #b5a07238; color: #c6b28b; font: 0.6rem theme("fontFamily.board"); line-height: 1.5; letter-spacing: 0.07em; text-transform: uppercase; }
+.manifest-panel h2 { margin-top: 1.3rem; color: #fff0cc; font-size: 1.65rem; line-height: 1.2; font-weight: 750; }
+.manifest-caption { margin-top: 0.5rem; color: #b7c4b8; font-size: 0.8rem; line-height: 1.6; }
+.manifest-board { position: relative; margin-top: 1.2rem; }
+.manifest-slip-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
+.manifest-slip-grid:focus { outline: none; }
+.manifest-slip-grid:focus-visible { outline: 0.1875rem solid #fff0cc; outline-offset: 0.3rem; }
+.manifest-apparition { position: absolute; z-index: 1; inset: 0; display: grid; place-items: center; overflow: hidden; background: radial-gradient(ellipse at center, #0b3439a8, transparent 70%); pointer-events: none; animation: manifest-haunting 1.9s ease-in-out both; }
+.manifest-ghost { width: min(80%, 19rem); max-height: 85%; filter: drop-shadow(0 0 1.8rem #bce7df); }
+.manifest-slip { width: 100%; height: 100%; padding: 0.85rem; border: 0.0625rem solid #fff0c973; border-radius: 0.2rem; background: linear-gradient(125deg, #f1e4c6, #ccb68e); color: #263638; text-align: left; box-shadow: 0 0.4rem 1rem #0005; transition: transform 180ms ease, opacity 180ms ease; }
+.manifest-slip:disabled { opacity: 0.46; cursor: default; }
+.manifest-slip:focus-visible { outline: 0.1875rem solid #fff0cc; outline-offset: 0.2rem; }
+html[data-motion="reduce"] .manifest-slip { transition: none; }
+.manifest-slip:not(:disabled):hover { transform: translateY(-0.15rem); }
+.manifest-slip-top, .manifest-slip-bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.3rem; color: #5b614c; font: 0.52rem theme("fontFamily.board"); letter-spacing: 0.07em; text-transform: uppercase; }
+.manifest-slip-top { padding-bottom: 0.5rem; border-bottom: 0.0625rem dashed #554b3866; }
+.manifest-slip-bottom { margin-top: 0.7rem; padding-top: 0.5rem; border-top: 0.0625rem dashed #554b3866; }
+.manifest-slip-row { display: flex; justify-content: space-between; gap: 0.4rem; margin-top: 0.55rem; font-size: 0.78rem; line-height: 1.3; }
+.manifest-slip-row strong { flex-shrink: 0; font-family: theme("fontFamily.board"); font-size: 0.72rem; }
+.manifest-slip-connector { display: block; margin-top: 0.2rem; color: #807351; line-height: 0.8; }
+.manifest-feedback { min-height: 2.5rem; margin-top: 1rem; color: #d1c29f; font-size: 0.8rem; line-height: 1.6; }
+.manifest-assembly-title { display: flex; justify-content: space-between; align-items: end; gap: 1rem; }
+.manifest-count { color: #d1bb90; font: 0.7rem theme("fontFamily.board"); }
+.manifest-empty { display: grid; min-height: 18rem; margin-top: 1.2rem; place-content: center; border: 0.0625rem dashed #b6a27155; color: #aeb8ac; text-align: center; }
+.manifest-empty span { display: grid; width: 4rem; height: 4rem; margin: 0 auto 1rem; place-items: center; border: 0.125rem double #a99670; border-radius: 50%; color: #c5b28c; font: 0.85rem theme("fontFamily.board"); }
+.manifest-route-list { display: grid; gap: 0.5rem; margin-top: 1.2rem; }
+.manifest-route-entry { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; padding: 0.7rem; border: 0.0625rem solid #a8956c38; background: #07151b9c; }
+.manifest-entry-number { align-self: start; color: #cdb88e; font: 0.6rem theme("fontFamily.board"); }
+.manifest-entry-detail > span { display: block; margin-bottom: 0.4rem; color: #b4bdae; font: 0.52rem theme("fontFamily.board"); text-transform: uppercase; }
+.manifest-entry-detail strong { display: flex; justify-content: space-between; gap: 0.3rem; color: #e8e2ce; font-size: 0.78rem; font-weight: 600; }
+.manifest-entry-detail small { flex-shrink: 0; color: #c6bd9f; font: 0.65rem theme("fontFamily.board"); }
+.manifest-stamp { display: grid; width: 2.3rem; height: 2.3rem; place-items: center; border: 0.125rem double #d0b985; border-radius: 50%; color: #f0dfb8; font: 1.15rem theme("fontFamily.board"); transform: rotate(-8deg); }
+.manifest-remove { min-height: 2.75rem; margin-top: 0.8rem; color: #e0c795; font-size: 0.8rem; }
+.manifest-remove:focus-visible { outline: 0.1875rem solid #fff0cc; outline-offset: 0.2rem; }
+.manifest-filed { margin-top: 1rem; color: #c9dbc6; font-size: 0.8rem; }
+.manifest-dispatch .manifest-eyebrow { margin-top: 1.5rem; }
+.manifest-instruction { margin-top: 0.9rem; color: #cad3c9; font-size: 0.9rem; line-height: 1.75; }
+.manifest-display { margin-top: 1.4rem; padding: 1rem; border: 0.125rem solid #6f654b; background: #071116; box-shadow: inset 0 0 1rem #0009; }
+.manifest-display > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; padding: 0.55rem 0; border-bottom: 0.0625rem solid #8a9b822e; font: 0.6rem theme("fontFamily.board"); line-height: 1.5; text-transform: uppercase; }
+.manifest-display > div:last-child { border-bottom: 0; }
+.manifest-display span { color: #b5c3b4; }
+.manifest-display strong { color: #e9bd91; text-align: right; }
+.manifest-report-title { margin-top: 1.5rem; color: #e7c68e; font: 0.65rem theme("fontFamily.board"); letter-spacing: 0.12em; text-transform: uppercase; }
+.manifest-dispatch .manifest-answer-form { max-width: none; margin-top: 1rem; padding: 0; border-radius: 0; background: none; color: #fff0cc; box-shadow: none; }
+.manifest-answer-form::before, .manifest-answer-form::after { display: none; }
+.manifest-answer-form label { color: #e4d7b8; }
+.manifest-answer-form input { border: 0.0625rem solid #9eae9e70; background: #07121b; color: #fff0cc; font-size: 1rem; }
+.manifest-answer-form input::placeholder { color: #a5aea4; }
+.manifest-answer-form [role="alert"] { background: #4c2225; color: #ffd1c7; }
+.manifest-answer-form button[type="submit"] { border: 0.0625rem solid #fff1d2; border-radius: 0.3rem; background: linear-gradient(115deg, #fff0cc, #e7c68e); color: #182433; font-family: theme("fontFamily.body"); font-size: 0.9rem; letter-spacing: normal; text-transform: none; box-shadow: none; }
+.manifest-board[data-tampering="true"] .manifest-slip-grid > li { animation: manifest-shuffle 1.9s ease-in-out both; }
+.manifest-board[data-tampering="true"] .manifest-slip-grid > li:nth-child(even) { animation-direction: reverse; }
+html[data-motion="reduce"] .manifest-apparition, html[data-motion="reduce"] .manifest-board[data-tampering="true"] .manifest-slip-grid > li { animation: none; }
+
+@keyframes manifest-shuffle {
+  0%, 100% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  35% { opacity: 0.2; transform: translate(0.5rem, -0.5rem) rotate(2deg); }
+  65% { opacity: 0.2; transform: translate(-0.4rem, 0.4rem) rotate(-2deg); }
+}
+
+@keyframes manifest-haunting {
+  0%, 100% { opacity: 0; }
+  25%, 75% { opacity: 1; }
+}
+
+@media (width <= 70rem) {
+  .manifest-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .manifest-dispatch { grid-column: 1 / -1; }
+}
+
+@media (width <= 42rem) {
+  .manifest-columns { grid-template-columns: minmax(0, 1fr); }
+  .manifest-dispatch { grid-column: auto; }
+  .manifest-panel { padding: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .manifest-slip { transition: none; }
+  .manifest-apparition, .manifest-board[data-tampering="true"] .manifest-slip-grid > li { animation: none; }
+}

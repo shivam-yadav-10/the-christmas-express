@@ -1,0 +1,9 @@
+.art-video-background.scene-backdrop { position: fixed; z-index: -10; inset: 0; overflow: hidden; pointer-events: none; background: #03090f; animation: scene-backdrop-in 1.6s ease-out both; }
+.scene-backdrop > :where(div, picture, img) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scene-backdrop :where(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.scene-backdrop-shade { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgb(3 9 15 / 15%), rgb(3 9 15 / 70%) 100%); }
+.scene-backdrop-finale .scene-backdrop-shade { background: linear-gradient(0deg, rgb(3 9 15 / 80%), rgb(3 9 15 / 35%) 55%, rgb(3 9 15 / 20%)); }
+
+@keyframes scene-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) { .art-video-background.scene-backdrop { animation: none; } }

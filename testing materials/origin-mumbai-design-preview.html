@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mumbai origin — design preview</title>
+  <link rel="stylesheet" href="./origin-preview.css">
+</head>
+<body data-origin="mumbai" style="--station-art: url('/assets/art/origin-mumbai.webp')">
+  <div class="scene" data-video-art="origin-mumbai" aria-hidden="true"></div><div class="shade" aria-hidden="true"></div>
+  <header>
+    <div class="brand"><span class="seal" aria-hidden="true">1225</span><div><strong>THE CHRISTMAS EXPRESS</strong><small>PASSENGER SERVICE · NO. 1225</small></div></div>
+    <a href="/#/home"><span class="home-arrow" aria-hidden="true">←</span>Journey home</a>
+  </header>
+  <main>
+    <div class="intro"><span class="chapter">The Five Departures / Mumbai</span><h1>The city keeps<br>its own rhythm.</h1><p>The locals keep their own rhythm. The last one tonight has not shown its time.</p></div>
+    <div class="layout">
+      <section aria-label="Departure board and ticket clue">
+        <div class="board">
+          <div class="board-top"><span>MUMBAI · LAST DEPARTURES</span><span>LOCAL SERVICE</span></div>
+          <ol class="departures" aria-label="Departure board">
+            <li class="departure"><span class="departure-label">LOCAL 01</span><span class="time">20:03</span></li>
+            <li class="departure"><span class="departure-label">LOCAL 02</span><span class="time">20:21</span></li>
+            <li class="departure"><span class="departure-label">LOCAL 03</span><span class="time">20:39</span></li>
+            <li class="departure"><span class="departure-label">LOCAL 04</span><span class="time">20:57</span></li>
+            <li class="departure unknown"><span class="departure-label">LAST LOCAL</span><span class="time">?????</span></li>
+          </ol>
+        </div>
+        <aside class="note"><small>Ticket clue / Passenger copy</small><p class="ticket-clue">+18</p><p>The board keeps an even pace. The ticket tells you how much longer the last gap runs.</p></aside>
+      </section>
+      <section class="answer passenger-lights" aria-labelledby="instruction">
+        <div class="answer-heading"><span>Passenger instruction</span><span>Mumbai / Origin</span></div>
+        <h2 id="instruction">Find the last departure.</h2>
+        <p>Keep your discovery. The signal box will need it, and the other passengers will need you.</p>
+        <label for="answer">Your answer</label><input id="answer" placeholder="??:??" maxlength="40" autocomplete="off" aria-describedby="preview-status" disabled>
+        <button class="submit" type="button" disabled>Confirm departure <span aria-hidden="true">→</span></button>
+        <div class="hint"><button type="button" disabled>A nudge from the conductor</button><small>Up to 3 hints</small></div>
+        <span class="preview" id="preview-status">DESIGN PREVIEW · CONTROLS NOT CONNECTED</span>
+      </section>
+    </div>
+    <p class="caption">Five stations. Five instructions. One train that cannot leave without you.</p>
+    <nav class="preview-nav" aria-label="Design previews"><a href="./origin-previews.html">All five origin previews →</a></nav>
+  </main>
+  <script type="module" src="./origin-preview-interactions.tsx"></script>
+  <script type="module" src="./video-background.tsx"></script>
+</body>
+</html>

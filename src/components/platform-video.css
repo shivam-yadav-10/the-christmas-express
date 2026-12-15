@@ -1,0 +1,5 @@
+.boarding-video-background { position: absolute; inset: 0; overflow: hidden; }
+.boarding-video-background > :where(div, video) { position: absolute; inset: 0; width: 100%; height: 100%; }
+.boarding-video-background :where(picture, img) { width: 100%; height: 100%; }
+.boarding-video-background :where(img, video) { display: block; object-fit: cover; }
+.boarding-video-background video:last-child { opacity: 0; }

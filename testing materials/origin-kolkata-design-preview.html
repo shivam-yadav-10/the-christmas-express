@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kolkata origin — design preview</title>
+  <link rel="stylesheet" href="./origin-preview.css">
+</head>
+<body data-origin="kolkata" style="--station-art: url('/assets/art/origin-kolkata.webp')">
+  <div class="scene" data-video-art="origin-kolkata" aria-hidden="true"></div><div class="shade" aria-hidden="true"></div>
+  <header>
+    <div class="brand"><span class="seal" aria-hidden="true">1225</span><div><strong>THE CHRISTMAS EXPRESS</strong><small>PASSENGER SERVICE · NO. 1225</small></div></div>
+    <a href="/#/home"><span class="home-arrow" aria-hidden="true">←</span>Journey home</a>
+  </header>
+  <main>
+    <div class="intro"><span class="chapter">The Five Departures / Kolkata</span><h1>Some things hide<br>in the dark.</h1><p>Letters have scattered from the printing. Not all of them belong to your direction.</p></div>
+    <div class="layout">
+      <section aria-label="Mirrored ticket">
+        <div class="ticket">
+          <div class="ticket-top"><span>THE CHRISTMAS EXPRESS</span><span>KOLKATA / 1225</span></div>
+          <p class="ticket-word" id="ticket-word" aria-hidden="true">EAST</p>
+          <div class="ticket-bottom"><span>PASSENGER INSTRUCTION</span><span>HOLD TO THE LIGHT</span></div>
+        </div>
+        <p class="object-caption" id="ticket-reading" role="status">Appears mirrored: reads TSAE until turned around.</p>
+        <button class="flip" id="flip-ticket" type="button" aria-pressed="false" aria-controls="ticket-word ticket-reading">Turn the ticket around</button>
+        <aside class="note"><small>Printer's note</small><p>Held up to the light from behind, or turned around entirely, it reads the way it was meant to.</p></aside>
+      </section>
+      <section class="answer passenger-lights" aria-labelledby="instruction">
+        <div class="answer-heading"><span>Passenger instruction</span><span>Kolkata / Origin</span></div>
+        <h2 id="instruction">Read the hidden direction.</h2>
+        <p>Keep your discovery. The signal box will need it, and the other passengers will need you.</p>
+        <label for="answer">Your answer</label><input id="answer" placeholder="Select a compass direction" maxlength="40" autocomplete="off" aria-describedby="preview-status" disabled readonly>
+        <button class="submit" type="button" disabled>Confirm departure <span aria-hidden="true">→</span></button>
+        <div class="hint"><button type="button" disabled>A nudge from the conductor</button><small>Up to 3 hints</small></div>
+        <span class="preview" id="preview-status">DESIGN PREVIEW · TICKET FLIP DEMO · NO SUBMISSION</span>
+      </section>
+    </div>
+    <p class="caption">Five stations. Five instructions. One train that cannot leave without you.</p>
+    <nav class="preview-nav" aria-label="Design previews"><a href="./origin-previews.html">All five origin previews →</a></nav>
+  </main>
+  <script type="module" src="./origin-preview-interactions.tsx"></script>
+  <script type="module" src="./video-background.tsx"></script>
+</body>
+</html>

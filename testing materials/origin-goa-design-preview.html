@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Goa origin — design preview</title>
+  <link rel="stylesheet" href="/src/pages/passenger-lights.css">
+  <style>
+    @font-face { font-family: Nunito; src: url('/node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2') format('woff2'); font-weight: 200 1000; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Nunito, sans-serif; background: #081820; color: #fff0cc; }
+    .scene { position: fixed; inset: 0; z-index: -2; background: url('/assets/art/origin-goa.webp') center / cover; }
+    .shade { position: fixed; inset: 0; z-index: -1; background: linear-gradient(180deg, #06151dd9, transparent 38%, #06151db3 80%, #06151d), linear-gradient(90deg, #06151d8c, transparent 65%, #06151d66); }
+    header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding: 1.5rem 4%; }
+    .brand { display: flex; align-items: center; gap: 1rem; }
+    .seal { display: grid; width: 3.5rem; aspect-ratio: 1; place-items: center; border: 0.1875rem double #e7c68e; border-radius: 50%; font-family: monospace; }
+    .brand strong { font-size: 1.3rem; letter-spacing: 0.07em; }
+    .brand small { display: block; margin-top: 0.4rem; font: 0.6rem monospace; letter-spacing: 0.15em; color: #dfcfaa; }
+    a { color: #fff0cc; text-decoration: none; font-weight: 750; }
+    .home-arrow { display: inline-block; font-size: 1.65rem; margin-right: 0.7rem; transition: transform 180ms ease; }
+    a:hover .home-arrow, a:focus-visible .home-arrow { transform: scale(1.25); }
+    main { max-width: 90rem; margin: auto; padding: 2rem 4% 3rem; }
+    .chapter { font: 0.65rem monospace; letter-spacing: 0.2em; text-transform: uppercase; color: #e7c68e; }
+    .intro { max-width: 42rem; }
+    h1 { margin: 0.7rem 0 0; font-size: clamp(2.5rem, 4vw, 4rem); line-height: 1.12; letter-spacing: -0.03em; font-weight: 750; }
+    .intro p { max-width: 34rem; color: #eee6d5; font-size: 1rem; line-height: 1.8; text-shadow: 0 0.125rem 0.5rem #000; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.8fr); gap: clamp(2rem, 6vw, 6rem); align-items: end; margin-top: 3rem; }
+    .postcard { position: relative; padding: 1.8rem; background: linear-gradient(115deg, #f4e7c9, #d8c29b); color: #243e40; border: 0.0625rem solid #fff0cc9c; border-radius: 0.2rem; transform: rotate(-1.5deg); box-shadow: 0 1rem 3rem #0008, inset 0 0 2rem #99784926; }
+    .postcard-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 0.0625rem solid #385c5940; }
+    .postcard-heading { font: 0.7rem monospace; letter-spacing: 0.16em; }
+    .postcard-heading small { display: block; margin-top: 0.6rem; font-size: 0.55rem; letter-spacing: 0.1em; color: #5a6960; }
+    .postmark { display: grid; width: 4.4rem; flex-shrink: 0; aspect-ratio: 1; place-content: center; gap: 0.3rem; border: 0.1875rem double #496d668f; border-radius: 50%; text-align: center; font: 0.55rem monospace; letter-spacing: 0.1em; transform: rotate(12deg); }
+    .coastline { display: block; width: 100%; height: 4.5rem; margin-top: 1rem; }
+    .stickers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.8rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
+    .sticker { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; padding: 1rem 0.3rem 0.8rem; background: #fff4d9; border: 0.0625rem solid #aa947566; box-shadow: 0 0.3rem 0.5rem #65533526; transform: rotate(2deg); }
+    .sticker:nth-child(even) { transform: rotate(-3deg); }
+    .sticker::before { position: absolute; top: -0.35rem; width: 2rem; height: 0.7rem; background: #c5ac7f80; content: ''; transform: rotate(-6deg); }
+    .wave-gauge { display: flex; align-items: end; justify-content: center; width: 100%; height: 4.2rem; border-bottom: 0.0625rem solid #597f7359; padding-bottom: 0.3rem; }
+    .wave { width: 1.35rem; border-radius: 50% 50% 0.15rem 0.15rem; background: linear-gradient(#5caaa0, #285d62); }
+    .wave-two { height: 1.8rem; } .wave-four { height: 3.6rem; } .wave-one { height: 0.9rem; } .wave-three { height: 2.7rem; }
+    .sticker-label { font: 0.55rem monospace; text-transform: uppercase; letter-spacing: 0.07em; }
+    .fragment { font: 800 1.4rem monospace; letter-spacing: 0.04em; }
+    .postcard-message { margin: 1.6rem 0 0; padding-top: 1rem; border-top: 0.0625rem solid #385c5940; font-size: 1rem; font-style: italic; line-height: 1.75; }
+    .object-caption { margin: 1.6rem 0 0; color: #ddd6bf; font-size: 0.8rem; line-height: 1.7; }
+    .answer { padding: 1.6rem 1.8rem; background: linear-gradient(135deg, #173b3ded, #0a1922eb); border: 0.0625rem solid #aa95736b; border-radius: 0.5rem; box-shadow: 0 1rem 3rem #0006; backdrop-filter: blur(0.45rem); }
+    .answer-heading { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 0.0625rem solid #bba27338; }
+    .answer-heading span { font: 0.6rem monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #c8b791; }
+    h2 { margin: 1.25rem 0 0.5rem; font-size: 1.65rem; font-weight: 750; }
+    .answer p { font-size: 0.9rem; line-height: 1.8; color: #c6d0ca; }
+    label { display: block; margin-top: 1.5rem; margin-bottom: 0.5rem; font-size: 0.8rem; font-weight: 750; }
+    input { width: 100%; min-height: 3.2rem; padding: 0.8rem; border: 0.0625rem solid #9eae9e70; border-radius: 0.3rem; background: #07121b; color: #fff0cc; font: 1rem monospace; }
+    button { font-family: inherit; }
+    .submit { width: 100%; min-height: 3.2rem; margin-top: 0.8rem; padding: 0.8rem 1rem; display: flex; justify-content: space-between; border: 0.0625rem solid #fff1d2; border-radius: 0.3rem; background: linear-gradient(115deg, #fff0cc, #e7c68e); color: #182433; font-size: 0.85rem; font-weight: 800; }
+    .hint { display: flex; justify-content: space-between; gap: 1rem; padding-top: 1.2rem; margin-top: 1.2rem; border-top: 0.0625rem solid #bba27338; color: #e7d4ad; font-size: 0.8rem; }
+    .hint button { padding: 0; color: inherit; border: 0; background: none; font-size: inherit; text-align: left; }
+    .hint small { color: #a8b9b4; }
+    .preview { display: inline-block; margin-top: 1rem; padding: 0.4rem 0.7rem; color: #bbcabf; background: #07121bc9; font: 0.55rem monospace; line-height: 1.6; letter-spacing: 0.1em; }
+    .caption { text-align: right; margin-top: 2.5rem; color: #d2c3a3; font-size: 0.8rem; font-style: italic; }
+    .sr-only { position: absolute; width: 0.0625rem; height: 0.0625rem; padding: 0; margin: -0.0625rem; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    :focus-visible { outline: 0.125rem solid #fff0cc; outline-offset: 0.25rem; }
+    @media (max-width: 50rem) { .layout { grid-template-columns: 1fr; gap: 2rem; margin-top: 2rem; } main { padding-inline: 1.25rem; } header { padding-inline: 1.25rem; } .brand strong { font-size: 1rem; } .brand small { font-size: 0.5rem; } .scene { background-position: 65% center; } .answer { padding: 1.4rem; } .postcard { padding: 1.2rem; transform: none; } .stickers { gap: 0.45rem; } .fragment { font-size: 1.15rem; } .sticker-label { font-size: 0.5rem; letter-spacing: 0; } .caption { text-align: left; } }
+    @media (prefers-reduced-motion: reduce) { .home-arrow { transition: none; } }
+  </style>
+</head>
+<body data-origin="goa">
+  <div class="scene" data-video-art="origin-goa" aria-hidden="true"></div><div class="shade" aria-hidden="true"></div>
+  <header>
+    <div class="brand"><span class="seal" aria-hidden="true">1225</span><div><strong>THE CHRISTMAS EXPRESS</strong><small>PASSENGER SERVICE · NO. 1225</small></div></div>
+    <a href="/#/home"><span class="home-arrow" aria-hidden="true">←</span>Journey home</a>
+  </header>
+  <main>
+    <div class="intro"><span class="chapter">The Five Departures / Goa</span><h1>The tide has left<br>you a message.</h1><p>A postcard with no sender, and four luggage stickers out of order. Somewhere between the waves is your place on the Express.</p></div>
+    <div class="layout">
+      <section aria-label="Postcard and luggage stickers">
+        <div class="postcard">
+          <div class="postcard-top"><div class="postcard-heading">A POSTCARD FROM GOA<small>TO THE PASSENGER OF NO. 1225 · SENDER UNKNOWN</small></div><span class="postmark" aria-hidden="true">GOA<span>24 DEC</span>SEA POST</span></div>
+          <svg class="coastline" aria-hidden="true" viewBox="0 0 480 70" fill="none">
+            <path d="M0 30 Q20 10 40 30 T80 30 T120 30 T160 30 T200 30 T240 30 T280 30 T320 30 T360 30 T400 30 T440 30 T480 30" stroke="#356e6b" stroke-width="2" />
+            <path d="M0 48 Q20 32 40 48 T80 48 T120 48 T160 48 T200 48 T240 48 T280 48 T320 48 T360 48 T400 48 T440 48 T480 48" stroke="#356e6b" stroke-opacity=".35" stroke-width="1.5" />
+          </svg>
+          <ul class="stickers" aria-label="Luggage stickers with wave heights">
+            <li class="sticker"><div class="wave-gauge" aria-hidden="true"><span class="wave wave-two"></span></div><span class="sticker-label">Sticker A</span><span class="fragment">CH</span><span class="sr-only">Wave height 2</span></li>
+            <li class="sticker"><div class="wave-gauge" aria-hidden="true"><span class="wave wave-four"></span></div><span class="sticker-label">Sticker B</span><span class="fragment">-7</span><span class="sr-only">Wave height 4</span></li>
+            <li class="sticker"><div class="wave-gauge" aria-hidden="true"><span class="wave wave-one"></span></div><span class="sticker-label">Sticker C</span><span class="fragment">COA</span><span class="sr-only">Wave height 1</span></li>
+            <li class="sticker"><div class="wave-gauge" aria-hidden="true"><span class="wave wave-three"></span></div><span class="sticker-label">Sticker D</span><span class="fragment">X</span><span class="sr-only">Wave height 3</span></li>
+          </ul>
+          <p class="postcard-message">“From the smallest wave to the tallest, the luggage knows where it belongs.”</p>
+        </div>
+        <p class="object-caption">Four fragments. Four wave heights. The postmark tells you how to read them.</p>
+      </section>
+      <section class="answer passenger-lights" aria-labelledby="instruction">
+        <div class="answer-heading"><span>Passenger instruction</span><span>Goa / Origin</span></div>
+        <h2 id="instruction">Find where your luggage belongs.</h2>
+        <p>Keep your discovery. The signal box will need it, and the other passengers will need you.</p>
+        <label for="answer">Your answer</label><input id="answer" placeholder="COACH ?-?" autocomplete="off" maxlength="40" aria-describedby="preview-status" disabled>
+        <button class="submit" type="button" disabled>Confirm departure <span aria-hidden="true">→</span></button>
+        <div class="hint"><button type="button" disabled>A nudge from the conductor</button><small>Up to 3 hints</small></div>
+        <span class="preview" id="preview-status">DESIGN PREVIEW · CONTROLS NOT CONNECTED</span>
+      </section>
+    </div>
+    <p class="caption">Five stations. Five instructions. One train that cannot leave without you.</p>
+  </main>
+  <script type="module" src="./origin-preview-interactions.tsx"></script>
+  <script type="module" src="./video-background.tsx"></script>
+</body>
+</html>

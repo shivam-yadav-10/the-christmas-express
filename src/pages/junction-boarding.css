@@ -1,0 +1,64 @@
+.game-layout:has(.boarding-screen) > .puzzle-header { position: absolute; inset: 0 0 auto; }
+.game-layout main:has(.boarding-screen) { max-width: none; margin: 0; padding: 0; }
+.boarding-screen { position: relative; isolation: isolate; display: flex; flex: 1; flex-direction: column; min-height: 100dvh; padding-top: 7rem; overflow: hidden; color: #fff0cc; }
+.boarding-screen-preview { min-height: 0; padding-top: 0; }
+.boarding-scene { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: #091520; }
+.boarding-scene > div:first-child { position: absolute; inset: 0; overflow: hidden; }
+.boarding-scene picture, .boarding-scene img { width: 100%; height: 100%; }
+.boarding-scene img { display: block; object-fit: cover; }
+.boarding-video-message { align-self: flex-end; max-width: 90%; margin: 1rem 4% 0; color: #e3c88e; font-size: 0.85rem; }
+.boarding-mist { position: absolute; inset: 35% 0 0; background: radial-gradient(ellipse at 70% 70%, #adc1c02b, transparent 40%), linear-gradient(0deg, #0b151ab8, transparent 70%); }
+.boarding-shade { position: absolute; inset: 0; background: linear-gradient(90deg, #030c15f5 0%, #06111dda 32%, #06111d35 72%, #06111d55), linear-gradient(0deg, #040c14c9, transparent 45%, #030a12b3); }
+.boarding-intro { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; padding: 7rem 1.5rem; text-align: center; animation: boarding-intro-out 6500ms ease-in-out both; }
+.boarding-intro h1 { max-width: 55rem; font-size: clamp(2.6rem, 6vw, 6rem); font-weight: 780; line-height: 1.1; text-wrap: balance; animation: boarding-reveal 1800ms ease-out both; }
+.boarding-intro p { max-width: 36rem; color: #d6ded1; font-size: clamp(1rem, 2vw, 1.3rem); line-height: 1.7; text-wrap: balance; animation: boarding-reveal 1800ms 1800ms ease-out both; }
+.boarding-screen[data-ready="false"] .boarding-intro, .boarding-screen[data-ready="false"] .boarding-intro > * { animation-play-state: paused; }
+.boarding-content { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr) auto; align-content: center; align-items: start; gap: 3rem; width: 100%; max-width: 100rem; margin-inline: auto; padding: 3rem 6% 5rem; animation: boarding-reveal 1200ms ease-out both; }
+.boarding-copy { width: min(100%, 30rem); }
+.boarding-kicker { display: flex; align-items: center; gap: 0.7rem; color: #e3c88e; font: 0.65rem monospace; letter-spacing: 0.15em; text-transform: uppercase; }
+.boarding-kicker span { width: 0.5rem; height: 0.5rem; flex-shrink: 0; border-radius: 50%; background: #90e2af; box-shadow: 0 0 1rem #73d999; }
+.boarding-announcement { margin-top: 2rem; padding: 1.3rem 1.5rem; border: 0.0625rem solid #bca87c70; border-left: 0.2rem solid #cbb181; border-radius: 0.2rem; background: #07151bd9; box-shadow: 0 1rem 2rem #0005; backdrop-filter: blur(0.5rem); }
+.boarding-announcement-label { display: flex; justify-content: space-between; gap: 1rem; color: #d4bc8d; font: 0.6rem monospace; letter-spacing: 0.12em; text-transform: uppercase; }
+.boarding-announcement blockquote { margin: 1.1rem 0 0; color: #e5e3d6; font-size: 0.95rem; line-height: 1.75; }
+.boarding-announcement blockquote p { margin: 0.4rem 0; }
+.boarding-action { display: flex; justify-content: space-between; align-items: center; gap: 2rem; width: min(100%, 21rem); min-height: 3.5rem; margin-top: 1.8rem; padding: 0.8rem 1.2rem; border: 0.0625rem solid #f3dfb2; border-radius: 0.3rem; background: linear-gradient(110deg, #f1e2bb, #c8a96e); color: #172a2c; font: 800 0.85rem Nunito, sans-serif; text-align: left; }
+.boarding-action:disabled { cursor: not-allowed; }
+.boarding-actions { display: flex; flex-direction: column; align-items: center; width: 100%; margin-top: 1.8rem; }
+.boarding-actions .boarding-action { margin-top: 0; }
+.boarding-notice { margin-top: 0.7rem; color: #b7c5bd; font: 0.6rem monospace; letter-spacing: 0.07em; text-transform: uppercase; }
+.boarding-signal { align-self: flex-start; margin: 1.5rem 4% 0 0; padding: 1.1rem 1.3rem; border: 0.0625rem solid #a7986a80; border-radius: 0.3rem; background: #07131bd9; box-shadow: 0 1rem 3rem #0007; text-align: center; backdrop-filter: blur(0.4rem); }
+.signal-plate { display: flex; justify-content: space-between; gap: 2rem; padding-bottom: 0.8rem; border-bottom: 0.0625rem solid #b6a37a4d; color: #c3b693; font: 0.55rem monospace; letter-spacing: 0.1em; text-transform: uppercase; }
+.signal-housing { display: grid; gap: 0.55rem; width: fit-content; margin: 1rem auto; padding: 0.65rem; border: 0.125rem solid #7d765d; border-radius: 2rem; background: #081015; box-shadow: inset 0 0 1rem #000, 0 0.4rem 1rem #0008; }
+.signal-housing i { width: 1.8rem; height: 1.8rem; border: 0.0625rem solid #555d51; border-radius: 50%; background: #251b1b; }
+.signal-housing i:nth-child(2) { background: #29291c; }
+.signal-housing i:nth-child(3) { border-color: #9bd9ad; background: radial-gradient(circle at 35% 30%, #c1ffce, #54c783 55%, #207454); box-shadow: 0 0 1.5rem #61d99299, 0 0 3rem #56d79033; }
+.signal-status span { display: block; color: #b4c8b7; font-size: 0.65rem; }
+.signal-status strong { display: block; margin-top: 0.5rem; color: #bce7c6; font: 0.65rem monospace; letter-spacing: 0.1em; }
+.boarding-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; width: 100%; max-width: 100rem; margin: auto; padding: 1.5rem 4%; color: #b9c3b4; font: 0.6rem monospace; letter-spacing: 0.08em; text-transform: uppercase; }
+.boarding-action:focus-visible { outline: 0.1875rem solid #ffe6aa; outline-offset: 0.25rem; }
+
+@keyframes boarding-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes boarding-intro-out {
+  0%, 84% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.boarding-screen[data-motion="reduce"] .boarding-content { animation: none; }
+
+@media (width <= 48rem) {
+  .boarding-screen { padding-top: 8rem; }
+  .boarding-screen-preview { padding-top: 0; }
+  .boarding-content { grid-template-columns: minmax(0, 1fr); gap: 2rem; padding: 2rem 1.25rem 3rem; }
+  .boarding-signal { justify-self: end; margin: 0; padding: 0.7rem; }
+  .signal-plate { gap: 1rem; font-size: 0.5rem; }
+  .signal-housing { grid-auto-flow: column; margin: 0.7rem auto; }
+  .signal-housing i { width: 1.25rem; height: 1.25rem; }
+  .boarding-scene img { object-position: 80% center; }
+  .boarding-video-background video { object-position: 80% center; }
+  .boarding-shade { background: linear-gradient(90deg, #030c15d9, #06111d70), linear-gradient(0deg, #040c14e8, transparent 45%, #030a12a3); }
+  .boarding-footer { padding: 1.25rem; }
+}

@@ -1,0 +1,77 @@
+@layer components {
+  .envelope-departing { pointer-events: none; animation: reservation-fade-out 0.9s ease-in-out both; }
+  .ticket-reveal-entering { animation: reservation-fade-in 1.4s ease-out both; }
+
+  @keyframes reservation-fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+
+  @keyframes reservation-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .completed-puzzle-screen[hidden] { display: none; }
+  .completed-puzzle-backdrop { position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; background: #03090f; }
+  .completed-puzzle-shade { position: absolute; inset: 0; background: linear-gradient(90deg, #03090fd9, #03090fa8 50%, #03090fd9); }
+  .completed-puzzle-video-error { position: fixed; z-index: 20; bottom: 1rem; left: 1rem; max-width: calc(100% - 2rem); margin: 0; padding: 0.75rem 1rem; border: 0.0625rem solid #d6ba7e; background: #091520; color: #fff0cc; font-size: 0.8rem; }
+  .completed-puzzle { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 1.25rem; padding: 3rem 1.5rem 8rem; text-align: center; }
+  .completed-puzzle-seal { display: grid; width: 5rem; aspect-ratio: 1; place-items: center; border: 0.25rem double #e7c68e; border-radius: 50%; font-size: 2rem; color: #fff0cc; box-shadow: 0 0 3rem #e7c68e16; transform: rotate(-10deg); }
+  .completed-puzzle h1 { max-width: 45rem; font-size: clamp(2.2rem, 5vw, 4rem); line-height: 1.15; font-weight: 750; color: #fff0cc; }
+  .completed-puzzle p { max-width: 32rem; line-height: 1.8; color: #bdc8c4; }
+  .completed-puzzle p[role="status"] { font-weight: 800; color: #e7c68e; }
+  .completed-puzzle-replay { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.6rem; padding: 0.65rem 1.15rem; border: 0.0625rem solid #e7c68e80; border-radius: 0.4rem; color: #fff0cc; background: #101c25cc; transition: background 0.2s, border-color 0.2s; }
+  .completed-puzzle-replay:hover { border-color: #fff0cc; background: #28333a; }
+  .completed-replay { position: fixed; z-index: 60; inset: 0; overflow-y: auto; background: #03090f; color: #fff0cc; }
+  .completed-replay-close { position: fixed; z-index: 65; top: 1rem; right: 1rem; min-height: 2.75rem; padding: 0.5rem 1rem; border: 0.0625rem solid #dbc391a0; border-radius: 0.3rem; background: #03090fe6; }
+  .completed-puzzle-replay:focus-visible, .completed-replay-close:focus-visible { outline: 0.1875rem solid #ffe4a8; outline-offset: 0.2rem; }
+  .completed-replay-summary { display: grid; min-height: 100dvh; align-content: center; justify-items: center; gap: 1.5rem; padding: 5rem 1.5rem; text-align: center; }
+  .completed-replay-summary h1 { font-size: clamp(2rem, 5vw, 4rem); }
+  .completed-replay-summary p { max-width: 38rem; line-height: 1.8; }
+  .completed-replay .ghost-arrival-controls, .completed-replay .departure-controls-quiet { opacity: 1; pointer-events: auto; }
+  .completed-puzzle-home { min-height: 2.75rem; padding: 0.75rem; font-size: 0.85rem; color: #e7c68e; }
+  .completed-puzzle-home:hover { text-decoration: underline; text-underline-offset: 0.3rem; }
+  .reservation-reveal { position: relative; display: grid; flex: 1; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: center; gap: clamp(2rem, 5vw, 6rem); min-height: 75dvh; padding: clamp(2rem, 5vw, 5rem) clamp(0.25rem, 2vw, 2rem); }
+  .reservation-story { max-width: 32rem; }
+  .reservation-eyebrow, .reservation-chapter, .reservation-file-label, .reservation-classification { font-family: theme("fontFamily.board"); font-size: 0.6rem; line-height: 1.8; letter-spacing: 0.15em; text-transform: uppercase; }
+  .reservation-eyebrow { color: #e7c68e; }
+  .reservation-eyebrow span { padding-inline: 0.5rem; color: #7d827e; }
+  .reservation-chapter { margin-top: 3rem; color: #b7c5c6; }
+  .reservation-story h1 { margin-top: 0.75rem; font-size: clamp(3rem, 5vw, 5.2rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.045em; color: #fff0cc; }
+  .reservation-lede { margin-top: 1.5rem; font-size: clamp(1.25rem, 2vw, 1.7rem); line-height: 1.5; color: #f0ede5; }
+  .reservation-lede em { color: #c9b894; }
+  .reservation-summary { max-width: 27rem; margin-top: 1.25rem; font-size: 0.95rem; line-height: 1.9; color: #b4c0c6; }
+  .reservation-summary strong { font-weight: 700; color: #e9dcc2; }
+  .reservation-continue { min-height: 3.4rem; justify-content: space-between; gap: 1.5rem; margin-top: 2rem; }
+  .reservation-continue span { font-size: 1.25rem; }
+  .reservation-reminder { margin-top: 1rem; font-size: 0.75rem; line-height: 1.7; color: #a4b1b8; }
+  .reservation-artifact { min-width: 0; padding: clamp(1rem, 2.5vw, 2rem); border: 0.0625rem solid rgb(231 198 142 / 24%); border-radius: 0.8rem; background: radial-gradient(ellipse at top, rgb(231 198 142 / 9%), transparent 65%), #0b151e; box-shadow: 0 2rem 5rem rgb(0 0 0 / 30%); }
+  .reservation-file-label { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; padding-bottom: 1.25rem; border-bottom: 0.0625rem solid rgb(231 198 142 / 18%); color: #c8b994; }
+  .reservation-ticket { display: flex; justify-content: center; padding-block: 2rem; }
+  .reservation-ticket article { filter: drop-shadow(0 0.75rem 1rem rgb(0 0 0 / 30%)); }
+  .reservation-stamp { display: flex; align-items: center; gap: 1.1rem; padding-top: 1.5rem; border-top: 0.0625rem dashed rgb(231 198 142 / 30%); }
+  .reservation-letter { display: grid; flex-shrink: 0; width: 3.5rem; aspect-ratio: 1; place-items: center; border: 0.1875rem double #cbb07c; border-radius: 50%; font-family: theme("fontFamily.board"); font-size: 1.8rem; color: #fff0cc; transform: rotate(-8deg); }
+  .reservation-stamp h2 { font-size: 0.95rem; font-weight: 800; color: #f3e5c7; }
+  .reservation-stamp p { margin-top: 0.4rem; font-size: 0.8rem; line-height: 1.8; color: #bdc5c9; }
+  .reservation-stamp p strong { color: #fff0cc; }
+  .reservation-classification { margin-top: 1.5rem; font-size: 0.5rem; text-align: center; color: #9fadb2; }
+  .reservation-classification span { padding-inline: 0.5rem; }
+
+  @media (width <= 60rem) {
+    .reservation-reveal { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; max-width: 40rem; margin-inline: auto; }
+    .reservation-story { max-width: none; }
+    .reservation-chapter { margin-top: 2rem; }
+  }
+
+  @media (width <= 30rem) {
+    .reservation-artifact { padding: 0.8rem; }
+    .reservation-ticket .ticket-paper { padding: 0.75rem; }
+    .reservation-ticket .ticket-paper header { flex-direction: column; gap: 0.5rem; }
+    .reservation-ticket .ticket-paper h3 { font-size: 1.25rem; }
+    .reservation-ticket .ticket-paper dl { column-gap: 0.75rem; }
+    .reservation-ticket .ticket-stub { width: 3.5rem; padding-inline: 0.25rem; }
+    .reservation-stamp { align-items: flex-start; gap: 0.75rem; }
+    .reservation-letter { width: 2.75rem; font-size: 1.4rem; }
+    .reservation-continue { width: 100%; }
+  }
+}

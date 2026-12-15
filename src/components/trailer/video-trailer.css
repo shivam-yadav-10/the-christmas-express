@@ -1,0 +1,71 @@
+.tv-preview { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 100dvh; overflow: clip; background: #030709; color: #f3e7cc; font-family: Nunito, sans-serif; }
+.tv-preview::after { position: absolute; z-index: 1; inset: 0; pointer-events: none; box-shadow: inset 0 0 9rem 2rem #0008; content: ''; }
+.tv-leaving { opacity: 0; transition: opacity 900ms ease; pointer-events: none; }
+.tv-film, .tv-shade { position: absolute; z-index: -1; inset: 0; }
+.tv-film { animation: tv-reveal 2s ease-in-out both; }
+.tv-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; visibility: hidden; }
+.tv-film .is-visible { visibility: visible; }
+.tv-shade { background: linear-gradient(0deg, #030709a6, transparent 35%); }
+.tv-caption { display: flex; flex-direction: column; align-items: center; margin: auto 1.5rem 12dvh; padding-top: 30dvh; text-align: center; color: #fff0cc; font-family: "Nunito Variable", Nunito, system-ui, sans-serif; animation: tv-words-in 3s ease-in-out both; }
+.tv-caption-opening { animation-delay: 0.8s; }
+.tv-caption h1 { max-width: 53rem; margin: 0; font-size: clamp(2.2rem, 4.5vw, 4.5rem); line-height: 1.15; font-weight: 750; text-wrap: balance; text-shadow: 0 0.2rem 2rem #000; }
+.tv-second-line { max-width: 36rem; margin: 1.25rem 0 0; color: #e4dccb; font-size: 1rem; line-height: 1.8; text-shadow: 0 0.1rem 1rem #000; animation: tv-words-in 2s 1.6s ease-in-out both; }
+.tv-caption-opening .tv-second-line { animation-delay: 2.8s; }
+.tv-eyebrow { color: #dabd87; font: 0.65rem monospace; line-height: 1.8; letter-spacing: 0.28em; text-transform: uppercase; }
+.tv-caption .tv-eyebrow { font-size: 0.7rem; letter-spacing: 0.22em; }
+.tv-controls { position: absolute; z-index: 3; inset: auto 0 0; display: flex; justify-content: center; padding: 1rem; opacity: 0; pointer-events: none; }
+.tv-controls:focus-within, .tv-controls-visible { opacity: 1; pointer-events: auto; }
+.tv-controls > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.7rem; }
+.tv-preview button { min-height: 2.75rem; padding: 0.9rem 1.6rem; border: 0.0625rem solid #c9ab727a; border-radius: 0.15rem; background: linear-gradient(120deg, #af8d4a26, #0b1518eb); color: #f3e7cc; font: 0.7rem monospace; line-height: 1.6; letter-spacing: 0.08em; cursor: pointer; transition: background 200ms, border-color 200ms; }
+.tv-preview button:hover { border-color: #e3c88e; background: #69522c80; }
+.tv-preview button:disabled { cursor: wait; opacity: 0.5; }
+.tv-title { position: relative; display: grid; place-items: center; flex: 1; min-height: 100dvh; padding: 3.5rem 1.5rem; box-sizing: border-box; background: radial-gradient(ellipse at 50% 42%, #21383b70, #030709e6 70%); text-align: center; animation: tv-reveal 1.4s both; }
+.tv-title::before { position: absolute; inset: 1.5rem; border: 0.0625rem solid #bba06a38; outline: 0.0625rem solid #bba06a16; outline-offset: -0.4rem; pointer-events: none; content: ''; }
+.tv-title-content { position: relative; z-index: 2; width: min(100%, 48rem); }
+.tv-title h1 { margin: 1.4rem 0; font-family: Georgia, serif; font-size: clamp(3rem, 7vw, 6.5rem); line-height: 1.05; font-weight: 400; letter-spacing: -0.04em; text-wrap: balance; text-shadow: 0 0.2rem 2rem #000; }
+.tv-title h1 em { color: #d7b97e; font-style: normal; letter-spacing: 0.04em; }
+.tv-title-copy { color: #d5cdbb; font-family: Georgia, serif; font-size: clamp(1.1rem, 2vw, 1.4rem); line-height: 1.7; font-style: italic; }
+.tv-audio-note { margin: 1rem auto; max-width: 29rem; color: #b6b9b3; font-size: 0.8rem; line-height: 1.9; }
+.tv-rule { width: 12rem; height: 0.0625rem; margin: 1.7rem auto; background: linear-gradient(90deg, transparent, #c9ab72, transparent); }
+.tv-seal { display: grid; place-content: center; gap: 0.25rem; width: 4.5rem; height: 4.5rem; margin: 1.8rem auto; border: 0.0625rem solid #c9ab7280; border-radius: 50%; outline: 0.0625rem solid #c9ab7230; outline-offset: 0.35rem; box-shadow: 0 0 3rem #b7954f14; color: #d7b97e; transform: rotate(-8deg); }
+.tv-seal span { font: 1.5rem Georgia, serif; letter-spacing: 0.12em; }
+.tv-seal small { font: 0.5rem monospace; letter-spacing: 0.25em; }
+.tv-departure { margin-top: 2rem; color: #a89c83; font: 0.6rem monospace; line-height: 1.8; letter-spacing: 0.25em; text-transform: uppercase; }
+.tv-departure span { margin-inline: 0.7rem; color: #c9ab72; }
+.tv-title-actions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 1rem; margin-top: 1.8rem; }
+.tv-title .tv-replay { border-color: transparent; background: transparent; color: #c7b796; }
+.tv-railscape { position: absolute; inset: 0; overflow: hidden; pointer-events: none; background: radial-gradient(ellipse at 50% 95%, #71857824, transparent 60%), radial-gradient(ellipse at 20% 30%, #34505626, transparent 40%); }
+.tv-track { position: absolute; inset: 53% 0 -15%; opacity: 0.3; background: repeating-linear-gradient(0deg, transparent 0 2.4rem, #8b947926 2.4rem 2.55rem), linear-gradient(105deg, transparent 0 36%, #aa9d6970 36% 36.3%, transparent 36.3%), linear-gradient(75deg, transparent 0 63.7%, #aa9d6970 63.7% 64%, transparent 64%); mask-image: linear-gradient(transparent, #000); }
+.tv-signal { position: absolute; top: 26%; right: 16%; width: 0.35rem; height: 0.35rem; border-radius: 50%; background: #df804f; box-shadow: 0 0 1rem 0.3rem #d76a3d60, 0 0 6rem 1rem #c6603526; }
+.tv-mist { position: absolute; inset: 40% -20% -20%; background: radial-gradient(ellipse at 35% 65%, #9aada51a, transparent 50%); animation: tv-drift 16s ease-in-out infinite alternate; }
+.tv-gate-skip { position: absolute; z-index: 3; bottom: 1.8rem; right: 2.2rem; border-color: transparent !important; background: transparent !important; color: #b6b9b3 !important; }
+.tv-preview button:focus-visible { outline: 0.15rem solid #f3d9a8; outline-offset: 0.25rem; }
+.tv-error { position: relative; z-index: 4; margin: 0; padding: 1rem 4%; background: #422423; color: #ffe2cc; }
+
+@keyframes tv-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes tv-words-in {
+  from { opacity: 0; transform: translateY(0.75rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes tv-drift {
+  from { transform: translateX(-6%); }
+  to { transform: translateX(6%); }
+}
+
+@media (width <= 40rem) {
+  .tv-title { padding: 3rem 1.5rem 5rem; }
+  .tv-title::before { inset: 0.75rem; }
+  .tv-eyebrow { font-size: 0.55rem; letter-spacing: 0.16em; }
+  .tv-caption { margin-inline: 1.25rem; }
+  .tv-seal { width: 3.5rem; height: 3.5rem; margin: 1.4rem auto; }
+  .tv-gate-skip { right: 1.5rem; bottom: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tv-film, .tv-caption, .tv-second-line, .tv-title, .tv-mist { animation: none; }
+}

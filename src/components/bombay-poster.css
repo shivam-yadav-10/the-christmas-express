@@ -1,0 +1,44 @@
+.poster-evidence { position: relative; isolation: isolate; margin-top: 1.3rem; overflow: hidden; background: radial-gradient(ellipse at center, #26302c, #080f13 80%); }
+.poster-outer { position: relative; z-index: 2; }
+.poster-face { clip-path: polygon(0 0, 100% 0, 100% 100%, calc(var(--peel) * 100%) 100%, 0 calc(100% - var(--peel) * 100%)); transition: clip-path 500ms cubic-bezier(0.22, 1, 0.36, 1); }
+.poster-fold { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(135deg, #ac9065, #eedbbb 42%, #f9edd4 53%, #94764f 56%, #4e3827); filter: drop-shadow(-0.3rem 0.5rem 0.4rem #0009); transition: clip-path 500ms cubic-bezier(0.22, 1, 0.36, 1), opacity 700ms; }
+.poster-outer[data-dragging="true"] .poster-face, .poster-outer[data-dragging="true"] .poster-fold { transition: none; }
+.poster-outer .bombay-poster { margin-top: 0; }
+.poster-evidence[data-phase="peeling"] .poster-face { clip-path: polygon(100% 0, 100% 0, 100% 0, 100% 0, 100% 0); transition-duration: 1100ms; }
+.poster-evidence[data-phase="peeling"] .poster-fold { opacity: 0; transition-duration: 1100ms; }
+.poster-evidence:is([data-phase="damaged"], [data-phase="burning"], [data-phase="ash"]) .poster-outer { visibility: hidden; pointer-events: none; }
+.poster-peel-corner { position: absolute; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; }
+.poster-peel-corner::before { position: absolute; top: 0; left: 0; width: 0.8rem; height: 0.8rem; background: linear-gradient(135deg, #121b1c 45%, #f7eaca 49%, #ab9370 75%, #0005); content: ''; }
+.poster-peel-corner[data-corner="top-left"] { top: 0; left: 0; }
+.poster-peel-corner[data-corner="top-right"] { top: 0; right: 0; transform: rotate(90deg); }
+.poster-peel-corner[data-corner="bottom-right"] { right: 0; bottom: 0; transform: rotate(180deg); }
+.poster-peel-corner[data-corner="bottom-left"] { bottom: 0; left: 0; transform: rotate(270deg); }
+.poster-peel-corner:active { cursor: grabbing; }
+.poster-damaged { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+.poster-evidence:is([data-phase="burning"], [data-phase="ash"]) .poster-damaged { visibility: hidden; }
+.poster-burn, .poster-ash { position: absolute; inset: 0; width: 100%; height: 100%; }
+.poster-ash { display: grid; place-items: center; background: radial-gradient(ellipse, #bba98a12, transparent 70%); }
+.poster-ash span { color: #d0c8b7; font: bold clamp(1.8rem, 4vw, 3.8rem) Georgia, serif; letter-spacing: 0.12em; text-shadow: 0.1rem 0.1rem #000, -0.08rem 0 #776955; animation: poster-ash-settle 1200ms ease-out both; }
+.poster-lighter { position: relative; display: grid; width: 2.75rem; height: 2.75rem; flex-shrink: 0; place-items: center; border: 0; background: none; color: #cfb47d; font-size: 1.25rem; touch-action: none; user-select: none; }
+.poster-lighter:disabled { cursor: default; }
+.poster-lighter[data-holding="true"] { color: #ffe4ae; text-shadow: 0 0 0.6rem #eea34f; }
+.poster-peel-corner:focus-visible, .poster-lighter:focus-visible { outline: 0.1875rem solid #ffe4a8; outline-offset: -0.2rem; }
+
+@keyframes poster-ash-settle {
+  from { opacity: 0.65; }
+  to { opacity: 1; }
+}
+
+.poster-evidence[data-motion="reduce"] * { animation: none; transition: none; }
+
+@media (width <= 30rem) {
+  .poster-outer .bombay-adverts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
+  .poster-outer .bombay-advert { min-height: 10rem; padding: 0.5rem; }
+  .poster-outer .bombay-advert h3 { font-size: 0.9rem; overflow-wrap: anywhere; }
+  .poster-outer .bombay-advert-body { font-size: 0.65rem; }
+  .poster-outer .bombay-advert-meta { flex-wrap: wrap; font-size: 0.45rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster-evidence * { animation: none; transition: none; }
+}
