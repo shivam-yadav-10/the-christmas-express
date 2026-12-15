@@ -25,6 +25,7 @@ This is the Phase 1 map that spec §21 asks for. The Christmas Express repo star
 ### GitHub Pages deployment
 
 - Repository: `https://github.com/shivam-yadav-10/the-christmas-express`. Pushes to `main` run `.github/workflows/deploy-pages.yml`; select **GitHub Actions** as the repository's Pages source.
+- The remote uses SHA-256 Git objects. Checkout sets `GIT_DEFAULT_HASH=sha256` so the runner initializes a compatible repository before fetching the event commit.
 - Add the six `VITE_FIREBASE_*` configuration values from `.env.example` as repository Actions secrets. The workflow supplies `VITE_BASE` and disables Firebase emulators. Never upload service-account credentials, local environment files or the private answer key.
 - Add `shivam-yadav-10.github.io` to Firebase Authentication's authorized domains and enable anonymous authentication for the live project. Deploy Firestore rules separately using authorized organizer tooling; the Pages workflow publishes only the static website.
 - The checks cover unit tests, CSS/rem/read discipline, Firestore rules and emulator journeys, media budgets and JavaScript splitting. The seeded end-to-end journey now verifies that victory cannot be claimed until both the Last Ticket and Deadman's Brake are solved.
