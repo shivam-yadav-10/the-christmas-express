@@ -6,15 +6,15 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import ffmpeg from 'ffmpeg-static';
 
-export const VIDEO_ENCODING_VERSION = 1;
+export const VIDEO_ENCODING_VERSION = 2;
 
 /** Build a browser-compatible, fast-start MP4 without modifying the source or adding audio. */
 export function encodingArguments(source, target, background) {
   return ['-hide_banner', '-loglevel', 'error', '-nostdin', '-y', '-i', source,
     '-map', '0:v:0', '-an', '-sn', '-dn', '-map_metadata', '-1',
-    '-vf', "scale=w='min(1280,iw)':h='min(720,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1",
-    '-c:v', 'libx264', '-preset', 'slow', '-crf', background ? '26' : '24',
-    '-maxrate', background ? '1400k' : '2400k', '-bufsize', background ? '2800k' : '4800k',
+    '-vf', "scale=w='min(3840,iw)':h='min(2160,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1",
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', background ? '22' : '20',
+    '-maxrate', background ? '8000k' : '12000k', '-bufsize', background ? '16000k' : '24000k',
     '-pix_fmt', 'yuv420p', '-fpsmax', '30', '-g', '60', '-threads', '2',
     '-movflags', '+faststart', target];
 }

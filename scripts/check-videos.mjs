@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 /** Reject unbounded payloads and MP4s whose index cannot be read before their video data. */
 export function checkVideo(buffer, name) {
-  if (buffer.length > 4 * 1048576) throw new Error(`${name}: exceeds the 4 MiB video budget.`);
+  if (buffer.length > 16 * 1048576) throw new Error(`${name}: exceeds the 16 MiB video budget.`);
   const boxes = [];
   for (let offset = 0; offset < buffer.length;) {
     if (offset + 8 > buffer.length) throw new Error(`${name}: truncated MP4 header.`);
@@ -45,8 +45,8 @@ export async function checkVideos(root) {
     }
   }
   await checkImports(join(root, 'src'));
-  if (total > 80 * 1048576) throw new Error('Videos exceed the combined 80 MiB budget.');
-  console.log(`${Object.keys(manifest).length} fast-start videos: ${(total / 1048576).toFixed(1)} MiB (budget: 80 MiB).`);
+  if (total > 400 * 1048576) throw new Error('Videos exceed the combined 400 MiB budget.');
+  console.log(`${Object.keys(manifest).length} fast-start videos: ${(total / 1048576).toFixed(1)} MiB (budget: 400 MiB).`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

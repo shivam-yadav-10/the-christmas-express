@@ -17,11 +17,11 @@ Only the dev-only `/style-guide` page lists these files. Without them it shows c
 
 The app imports web-ready MP4s from `assets/video/`, not the Firefly masters. Commit that directory, including `manifest.json`; the raw `assets/art/source/*.mp4` files are now ignored. Ignoring files does not remove any previously tracked copies from Git history.
 
-The current 35-video library shrank from **609.9 MiB to 61.9 MiB** (89.9% smaller); the production build includes only these derivatives. Trailer clips are approximately 1.4-2.5 MiB and decorative loops 0.7-1.5 MiB.
+The live derivatives now retain native master resolution for delivery benchmarking: 33 clips at 1920 x 1080 and two at 1280 x 720. There are no 4K masters. The library is **301.9 MiB**, versus 609.9 MiB of masters and the previous 61.9 MiB, 720p library. Individual downloads are 1.4-12.6 MiB; higher-quality downloads can take longer on slow connections.
 
-Run `npm run video:optimize` after adding or replacing a local master. The pinned local FFmpeg encoder writes H.264, yuv420p, fast-start MP4 at up to 1280 x 720 and 30 fps, strips unused audio, and uses lower bitrate limits for decorative backgrounds. Originals are never overwritten. SHA-256 source fingerprints skip unchanged files; `npm run video:optimize -- --force` rebuilds all derivatives.
+Run `npm run video:optimize` after adding or replacing a local master. The pinned local FFmpeg encoder writes H.264, yuv420p, fast-start MP4 at native resolution up to 3840 x 2160 and 30 fps, without upscaling. Trailer CRF 20 / 12 Mbps and background CRF 22 / 8 Mbps prioritize quality while bounding bitrate. It strips unused audio. Originals are never overwritten. SHA-256 source fingerprints and encoding version skip unchanged files; `npm run video:optimize -- --force` rebuilds all derivatives.
 
-Run `npm run video:check` before publishing. Pages CI checks MP4 index placement, source-import coverage, a 4 MiB per-video limit and an 80 MiB combined budget. CI uses the committed derivatives and does not need the ignored masters. Vite generates hashed, base-path-compatible URLs.
+Run `npm run video:check` before publishing. Pages CI checks MP4 index placement, source-import coverage, a 16 MiB per-video limit and a 400 MiB combined budget for the higher-resolution library. CI uses the committed derivatives and does not need the ignored masters. Vite generates hashed, base-path-compatible URLs.
 
 All four films attach sources only for the current/next shot and the held outgoing frame. Later shots do not make metadata requests. The outgoing source is released only after the incoming shot starts; still-art fallbacks, retries and skip controls remain. Background loops pause in hidden tabs and do not eagerly preload their second player.
 
