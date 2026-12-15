@@ -9,7 +9,7 @@ import { canEnter, type GateContext } from '../src/game/gating';
 import { emptySharedState, type SharedState } from '../src/game/model';
 import { STEP_ORDER } from '../src/game/steps';
 import { createFakeApi, makeTeam, openConfig, type FakeApiOptions } from './fakeTeamApi';
-import { renderWithProviders } from './render';
+import { renderWithProviders, settleRouteImports } from './render';
 
 function context(count = 1): GateContext {
   return { team: { id: 'team-a', solved: STEP_ORDER.slice(0, count) }, config: openConfig(), shared: emptySharedState(), now: Date.now() };
@@ -215,6 +215,7 @@ describe('passenger home', () => {
     const api = showHome();
     await homeHeading();
     await userEvent.click(screen.getByRole('link', { name: 'Replay the opening trailer' }));
+    await settleRouteImports();
     await userEvent.click(await screen.findByRole('button', { name: /skip trailer/i }));
     expect(await homeHeading()).toBeInTheDocument();
     expect(api.teams.get('team-a')?.solved).toEqual(['prologue']);

@@ -12,6 +12,8 @@ export default defineConfig(({ mode }) => {
     build: { manifest: true },
     server: { port: 5173, strictPort: false },
     test: {
+      // Bound cold route transformations and jsdom startup on shared machines and CI.
+      maxWorkers: 2,
       environment: 'jsdom',
       globals: false,
       setupFiles: ['./tests/setup.ts'],

@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { AppRoutes } from '../src/App';
 import { SCREENS } from '../src/game/screens';
-import { renderWithProviders } from './render';
+import { renderWithProviders, settleRouteImports } from './render';
 import { createMemorySession } from '../src/firebase/session';
 import { createFakeApi, makeTeam, openConfig } from './fakeTeamApi';
 
@@ -35,7 +35,10 @@ describe('App shell', () => {
     const team = makeTeam({ solved: ['prologue'] });
     const api = createFakeApi({ keys: { DEMO: team }, signedInAs: team.teamId, config: openConfig() });
     const needsTeam = path !== '/login' && path !== '/ghost-station/reveal' && path !== '/prologue';
-    renderWithProviders(<AppRoutes />, { route: path, motion: 'reduce', api, session: createMemorySession(needsTeam ? team.teamId : null) });
+    await act(async () => {
+      renderWithProviders(<AppRoutes />, { route: path, motion: 'reduce', api, session: createMemorySession(needsTeam ? team.teamId : null) });
+    });
+    await settleRouteImports();
     if (path === '/prologue') fireEvent.click(await screen.findByRole('button', { name: /skip trailer/i }));
     if (path === '/train/luggage') {
       expect(await screen.findByRole('heading', { level: 1, name: 'The train jolts.' })).toBeInTheDocument();

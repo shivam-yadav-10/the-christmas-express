@@ -78,6 +78,7 @@ This is the Phase 1 map that spec §21 asks for. The Christmas Express repo star
   - The test and event project IDs are placeholders.
   - `firestore.rules` denies all access until Task 3.
 - **CI:** `.github/workflows/deploy-pages.yml` runs `npm run check` and the build, and deploys on `main`.
+- **Lazy-route tests:** navigation tests explicitly settle dynamic imports before querying the destination. Vitest uses at most two workers to avoid cold-transform and jsdom resource contention; production routes remain lazy-loaded.
 
 ## Task 2 result
 

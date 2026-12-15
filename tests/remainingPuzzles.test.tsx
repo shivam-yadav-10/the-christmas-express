@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { queenRoute, TEAM_WORDS, ghostStationVariant } from '../src/game/ghostStation';
@@ -10,7 +10,7 @@ import { compactAnswer } from '../src/game/answers';
 import { FINAL_PUZZLE_WORDS } from '../src/game/finalPuzzles';
 import type { StepId } from '../src/game/steps';
 import { createFakeApi, makeTeam, openConfig } from './fakeTeamApi';
-import { renderWithProviders } from './render';
+import { renderWithProviders, settleRouteImports } from './render';
 
 const BEFORE_MISSING_COACH: StepId[] = ['prologue', 'envelope', 'ticket', 'origin', 'vanishing', 'bombay'];
 const BEFORE_GHOST_STATION: StepId[] = [...BEFORE_MISSING_COACH, 'missing-coach'];
@@ -51,6 +51,7 @@ describe('Puzzle 5: Missing Coach', () => {
     expect(screen.queryByText('BEACON')).not.toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Transmitter word'), 'BEACON');
     await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    await settleRouteImports();
 
     expect(await screen.findByRole('heading', { level: 1, name: 'The Ghost Station' })).toBeInTheDocument();
     expect(api.calls.filter((call) => call === 'submit:missing-coach')).toHaveLength(1);
@@ -196,7 +197,10 @@ describe('Ghost Passenger case archive', () => {
       shared,
     });
     sessionStorage.setItem(`christmas-express.override-trailer.v1:${team.teamId}`, 'seen');
-    renderWithProviders(<AppRoutes />, { route: '/redemption', api, session: createMemorySession(team.teamId) });
+    await act(async () => {
+      renderWithProviders(<AppRoutes />, { route: '/redemption', api, session: createMemorySession(team.teamId) });
+    });
+    await settleRouteImports();
 
     expect(await screen.findByRole('button', { name: 'Corrected verdict' })).toBeInTheDocument();
     expect(api.shared.ghost.reversed).toBe(false);

@@ -1,6 +1,7 @@
 import { StrictMode, type ReactElement } from 'react';
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { vi } from 'vitest';
 import { JukeboxProvider } from '../src/audio/JukeboxProvider';
 import { createMemorySession, type SessionStore } from '../src/firebase/session';
 import { GameProvider } from '../src/game/GameProvider';
@@ -18,6 +19,11 @@ interface Options {
   session?: SessionStore;
   /** Render inside React's strict mode, which runs effects twice in development. */
   strict?: boolean;
+}
+
+/** Wait for route imports started by a render or navigation, then commit the resolved page. */
+export async function settleRouteImports() {
+  await act(async () => { await vi.dynamicImportSettled(); });
 }
 
 /** Render with the settings, jukebox and game providers and a memory router. */

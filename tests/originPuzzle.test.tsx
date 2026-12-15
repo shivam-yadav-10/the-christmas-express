@@ -7,7 +7,7 @@ import { createMemorySession } from '../src/firebase/session';
 import type { OriginId } from '../src/game/origins';
 import type { RewardDoc } from '../src/game/model';
 import { createFakeApi, makeTeam, openConfig } from './fakeTeamApi';
-import { renderWithProviders } from './render';
+import { renderWithProviders, settleRouteImports } from './render';
 
 const KEY = 'DEMO-ONE';
 
@@ -75,6 +75,7 @@ async function prepareOrigin(origin: OriginId) {
 /** Solving an origin lands on the travel scene first; this clicks through it (reduced motion
  * shows the Continue button immediately). */
 async function continueFromTravel() {
+  await settleRouteImports();
   await screen.findByRole('region', { name: 'Departure' });
   await userEvent.click(screen.getByRole('button', { name: 'Arrive at the Junction' }));
 }
