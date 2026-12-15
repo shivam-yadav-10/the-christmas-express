@@ -46,8 +46,8 @@ describe('action budgets', () => {
     expect(ACTION_BUDGETS.signIn).toEqual({ reads: 2, rulesReads: 0, writes: 1 });
   });
 
-  it('keeps a whole login, as the app does it, to 3 reads', () => {
-    expect(ACTION_BUDGETS.loginInApp.reads).toBe(ACTION_BUDGETS.signIn.reads + 1);
+  it('keeps a whole login including connection warm-up to 4 reads', () => {
+    expect(ACTION_BUDGETS.loginInApp.reads).toBe(ACTION_BUDGETS.signIn.reads + 2);
   });
 
   it('keeps a refresh to 2 reads, or 3 once the shared journey is needed', () => {

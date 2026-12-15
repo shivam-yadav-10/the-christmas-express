@@ -38,7 +38,7 @@ export interface SharedSnapshot {
 
 /** What the app needs from the database. The Firebase implementation is in src/firebase/teamApi.ts. */
 export interface TeamApi {
-  /** Prepare anonymous authentication without reading team data or linking a device. Retryable. */
+  /** Prepare auth and Firestore with one schedule read; no team lookup or device link. Retryable. */
   prepareSignIn(): Promise<void>;
   /** The team this device was signed in as, or null if it no longer belongs to one. */
   restore(): Promise<TeamState | null>;

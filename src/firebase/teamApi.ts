@@ -34,6 +34,7 @@ async function ensureSignedIn({ auth }: Services): Promise<string> {
 export function createTeamApi(services: Services, session: SessionStore, counter: ReadCounter = readCounter): TeamApi {
   const { db } = services;
   let signingIn: Promise<string> | null = null;
+  let preparing: Promise<void> | null = null;
   function signedInUid(): Promise<string> {
     signingIn ??= ensureSignedIn(services).finally(() => { signingIn = null; });
     return signingIn;
@@ -46,8 +47,13 @@ export function createTeamApi(services: Services, session: SessionStore, counter
   }
 
   return {
-    async prepareSignIn() {
-      await signedInUid();
+    prepareSignIn() {
+      preparing ??= (async () => {
+        await signedInUid();
+        // Open the authenticated Firestore transport while the player types, without caching gates.
+        await countedGetDoc(doc(db, 'config', 'main'), 'login-warmup', counter);
+      })().finally(() => { preparing = null; });
+      return preparing;
     },
     async restore() {
       const teamId = session.get();

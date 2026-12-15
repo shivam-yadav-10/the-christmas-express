@@ -65,13 +65,14 @@ describe('signing in', () => {
     expect(team.assignedUids).toHaveLength(1);
   });
 
-  it('costs 3 reads and 1 write as the app does it: the key, the team and the schedule', async () => {
+  it('costs 4 reads and 1 write with transport warm-up and a fresh schedule', async () => {
     const counter = new ReadCounter();
     const device = newDevice(counter);
+    await device.api.prepareSignIn();
     const team = await device.api.signIn('DEMO-ONE');
     await device.api.loadSnapshot(team);
     expect(counter.snapshot()).toMatchObject({ reads: ACTION_BUDGETS.loginInApp.reads, rulesReads: 0, writes: ACTION_BUDGETS.loginInApp.writes });
-    expect(counter.snapshot().byLabel).toEqual({ claim: 1, join: 1, team: 1, config: 1 });
+    expect(counter.snapshot().byLabel).toEqual({ 'login-warmup': 1, claim: 1, join: 1, team: 1, config: 1 });
   });
 
   it('costs nothing for a key that is badly shaped', async () => {

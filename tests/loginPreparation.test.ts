@@ -39,6 +39,8 @@ describe('Login authentication preparation', () => {
     await vi.waitFor(() => expect(authenticate).toHaveBeenCalledTimes(1));
     finish({ user: { uid: 'prepared-device' } });
     await Promise.all([first, second]);
+    expect(countedGetDoc).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(countedGetDoc).mock.calls[0][0].path).toBe('config/main');
   });
 
   it('retries authentication after a failed warm-up', async () => {
@@ -60,6 +62,16 @@ describe('Login authentication preparation', () => {
     finish({ user: { uid: 'prepared-device' } });
     await Promise.all([preparation, submission]);
     expect(authenticate).toHaveBeenCalledTimes(1);
-    expect(countedGetDoc).toHaveBeenCalledTimes(1);
+    expect(countedGetDoc).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(countedGetDoc).mock.calls.map(call => call[1])).toEqual(['login-warmup', 'claim']);
+  });
+
+  it('retries a failed Firestore connection warm-up', async () => {
+    const api = loginApi();
+    authenticate.mockResolvedValue({ user: { uid: 'prepared-device' } });
+    vi.mocked(countedGetDoc).mockRejectedValueOnce(new Error('connection failed'));
+    await expect(api.prepareSignIn()).rejects.toThrow('connection failed');
+    await expect(api.prepareSignIn()).resolves.toBeUndefined();
+    expect(countedGetDoc).toHaveBeenCalledTimes(2);
   });
 });

@@ -37,8 +37,8 @@ export interface ActionBudget {
 export const ACTION_BUDGETS = {
   /** Look up the key, join the device, load the team. */
   signIn: { reads: 2, rulesReads: 0, writes: 1 },
-  /** Signing in as the app does it: the key, the team, then the schedule. */
-  loginInApp: { reads: 3, rulesReads: 0, writes: 1 },
+  /** Login-screen transport warm-up, the key, the team, then a fresh schedule. */
+  loginInApp: { reads: 4, rulesReads: 0, writes: 1 },
   /** A refresh before the team has finished Puzzle 1: the team and the schedule. */
   refreshEarly: { reads: 2, rulesReads: 0, writes: 0 },
   /** A refresh afterwards: the team, the schedule and the shared journey. */
