@@ -2,7 +2,7 @@ import { collection, doc } from 'firebase/firestore';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { countedGetDocs, countedOnSnapshot } from '../src/firebase/counted';
 import { ReadCounter, type CounterSnapshot } from '../src/firebase/readCounter';
-import { compactAnswer } from '../src/game/answers';
+import { compactAnswer, hashAnswer, junctionAnswer } from '../src/game/answers';
 import { ACTION_BUDGETS, ruleReadsForFullRun, ruleReadsForStep, solveBudget } from '../src/game/readBudget';
 import type { TeamState } from '../src/game/model';
 import { STEP_ORDER, stepNeedsAnswer, type StepId } from '../src/game/steps';
@@ -45,6 +45,18 @@ async function solveUpTo(device: ReturnType<typeof newDevice>, team: TeamState, 
 }
 
 describe('signing in', () => {
+  it('clears only its own Junction with one write and two rule reads, without reading progress back', async () => {
+    const counter = new ReadCounter();
+    const device = newDevice(counter);
+    const team = await device.api.signIn('DEMO-ONE');
+    const order = junctionAnswer('4', '21:15', 'East', 'Green', 'X-7', 'ENTER');
+    await writeAsOrganizer(`teamState/${TEAM_A}`, { solved: ['prologue', 'envelope', 'ticket', 'origin'], junctionComplete: false });
+    await writeAsOrganizer('answers/junction', { variants: { all: { salt: 'junction-budget', hashes: [await hashAnswer('junction-budget', order)] } } });
+    const before = counter.snapshot();
+    expect(await device.api.completeJunction(team, order)).toBe(true);
+    expect(cost(counter.snapshot(), before)).toEqual(ACTION_BUDGETS.completeJunction);
+  });
+
   it('stays within its budget: 2 reads and 1 write', async () => {
     const counter = new ReadCounter();
     const device = newDevice(counter);

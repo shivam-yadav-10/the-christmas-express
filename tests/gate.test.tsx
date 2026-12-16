@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AppRoutes } from '../src/App';
 import { createMemorySession } from '../src/firebase/session';
 import { emptySharedState } from '../src/game/model';
 import { STEP_ORDER, type StepId } from '../src/game/steps';
 import { createFakeApi, makeTeam, openConfig } from './fakeTeamApi';
-import { renderWithProviders } from './render';
+import { renderWithProviders, settleRouteImports } from './render';
 
 const KEY = 'DEMO-ONE';
 const solvedUpTo = (count: number): StepId[] => STEP_ORDER.slice(0, count) as StepId[];
@@ -35,7 +35,10 @@ describe('the route guard', () => {
 
   it('puts a brand new team on the Prologue, whatever address it types', async () => {
     const { api, session } = signedIn(0);
-    renderWithProviders(<AppRoutes />, { route: '/train/bombay', motion: 'reduce', api, session });
+    await act(async () => {
+      renderWithProviders(<AppRoutes />, { route: '/train/bombay', motion: 'reduce', api, session });
+    });
+    await settleRouteImports();
     expect(await screen.findByRole('dialog', { name: 'The Boarding Call trailer' })).toBeInTheDocument();
   });
 
@@ -82,7 +85,7 @@ describe('the route guard', () => {
     expect(await heading('The Five Departures')).toBeInTheDocument();
   });
 
-  it('keeps a team on the Junction until the whole game has finished it', async () => {
+  it('keeps a team on the Junction until its own order is cleared', async () => {
     const { api, session } = signedIn(4);
     renderWithProviders(<AppRoutes />, { route: '/train', motion: 'reduce', api, session });
     expect(await heading('The Junction')).toBeInTheDocument();
@@ -91,7 +94,9 @@ describe('the route guard', () => {
   it('lets the team onto the train once the Junction is complete', async () => {
     const shared = emptySharedState();
     shared.junction.complete = true;
-    const { api, session } = signedIn(4, { shared });
+    const team = makeTeam({ solved: solvedUpTo(4), junctionComplete: true });
+    const api = createFakeApi({ keys: { [KEY]: team }, signedInAs: team.teamId, shared });
+    const session = createMemorySession(team.teamId);
     renderWithProviders(<AppRoutes />, { route: '/train', motion: 'reduce', api, session });
     expect(await heading('Aboard the Express')).toBeInTheDocument();
   });

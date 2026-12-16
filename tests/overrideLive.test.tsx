@@ -39,7 +39,10 @@ describe('live case archive', () => {
     expect(clips[1].src).toContain('override-trailer-02.mp4');
     expect(clips[2]).not.toHaveAttribute('src');
     expect(clips[3]).not.toHaveAttribute('src');
+    expect(film.querySelector('.ov-trailer-film')).toHaveAttribute('data-ready', 'false');
     fireEvent.playing(clips[0]);
+    expect(film.querySelector('.ov-trailer-film')).toHaveAttribute('data-ready', 'true');
+    expect(film.querySelector('.ov-trailer-film [data-art]')).toBeNull();
     expect(film).toHaveTextContent('Christmas Eve, 1997');
     fireEvent.ended(clips[0]);
     expect(clips[2].src).toContain('override-trailer-03.mp4');

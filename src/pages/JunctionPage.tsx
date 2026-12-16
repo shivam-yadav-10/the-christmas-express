@@ -7,13 +7,13 @@ import { JunctionIntro } from '../components/JunctionIntro';
 import { JunctionBoarding } from '../components/JunctionBoarding';
 import { useSignalSequence } from '../components/SignalLamp';
 import { useGame } from '../game/gameContext';
-import { nextPathFor } from '../game/gating';
+import { junctionCleared, nextPathFor } from '../game/gating';
 import { junctionAnswer } from '../game/answers';
 import { originById } from '../game/origins';
 import { DEPARTURE_LETTERS } from '../game/departureDispatch';
 import { useReducedMotion } from '../settings/settingsContext';
 
-/** Shared departure authorization: instruments collect the same server-validated order. */
+/** Each team assembles and submits its own server-validated departure order. */
 export function JunctionPage() {
   const game = useGame();
   const navigate = useNavigate();
@@ -27,7 +27,7 @@ export function JunctionPage() {
   const [error, setError] = useState<string | null>(null);
   const [runKey, setRunKey] = useState(0);
   const signal = useSignalSequence(runKey);
-  const complete = game.shared.junction.complete;
+  const complete = junctionCleared(game.team);
   const [boarding, setBoarding] = useState(false);
   const [consoleReady, setConsoleReady] = useState(false);
   const revealConsole = useCallback(() => setConsoleReady(true), []);

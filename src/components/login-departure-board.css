@@ -1,0 +1,52 @@
+.login-departure {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  padding: 1.5rem;
+  background: #080e16;
+  color: #e8dfcb;
+  text-align: center;
+  animation: login-signal-in 450ms ease both;
+}
+
+.login-departure-frame {
+  max-width: 100%;
+  padding: clamp(0.75rem, 3vw, 2rem);
+  border: 0.0625rem solid #a68b51;
+  border-radius: 0.75rem;
+  background: #101923;
+  box-shadow: 0 1.5rem 5rem #0008;
+}
+
+.login-departure[data-outcome="failure"] .login-departure-frame {
+  border-color: #b94a48;
+  animation: login-signal-fault 450ms steps(2, end);
+}
+
+.login-departure[data-outcome="success"] {
+  animation: login-signal-out 650ms 850ms ease both;
+}
+
+@keyframes login-signal-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes login-signal-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes login-signal-fault {
+  25% { transform: translateX(-0.2rem); filter: brightness(0.7); }
+  50% { transform: translateX(0.2rem); }
+  75% { transform: translateX(-0.1rem); }
+}
+
+.login-departure[data-reduced="true"],
+.login-departure[data-reduced="true"] .login-departure-frame {
+  animation: none;
+}

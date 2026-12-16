@@ -43,6 +43,8 @@ describe('spoiler-safe journey model', () => {
     const ctx = context(4);
     expect(dashboardJourney(ctx).current.title).toBe('The Junction');
     ctx.shared.junction.complete = true;
+    expect(dashboardJourney(ctx).current.title).toBe('The Junction');
+    ctx.team = { ...ctx.team!, junctionComplete: true };
     expect(dashboardJourney(ctx).current.title).toBe('The Vanishing Destination');
   });
 
@@ -165,6 +167,7 @@ describe('passenger home', () => {
     await homeHeading();
     await userEvent.click(screen.getByRole('button', { name: /unfold your journey/i }));
     await userEvent.click(screen.getByRole('link', { name: /Find Your Ticket/ }));
+    await settleRouteImports();
     expect(await screen.findByRole('heading', { name: 'Find Your Ticket' })).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(document.body.style.overflow).toBe('');

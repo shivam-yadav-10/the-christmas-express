@@ -221,7 +221,11 @@ export function GameProvider({ children, loadApi = loadFirebaseApi, session: ses
       if (!currentTeam) return false;
       const api = await getApi();
       const ok = await api.completeJunction(currentTeam, combined);
-      if (ok) setShared(await api.loadShared());
+      if (ok) {
+        const clearedTeam = { ...(teamRef.current ?? currentTeam), junctionComplete: true };
+        teamRef.current = clearedTeam;
+        setTeam(clearedTeam);
+      }
       return ok;
     },
     [getApi],
@@ -285,7 +289,7 @@ export function GameProvider({ children, loadApi = loadFirebaseApi, session: ses
       claimVictory,
       gateContext: (now = Date.now()) => {
         const currentTeam = teamRef.current;
-        return { team: currentTeam ? { id: currentTeam.teamId, solved: currentTeam.solved } : null, shared, config, now };
+        return { team: currentTeam ? { id: currentTeam.teamId, solved: currentTeam.solved, junctionComplete: currentTeam.junctionComplete } : null, shared, config, now };
       },
     }),
     [

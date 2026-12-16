@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState, type Keyboard
 import { Link } from 'react-router-dom';
 import { useGame } from '../../game/gameContext';
 import { dashboardJourney } from '../../game/dashboard';
+import { junctionCleared } from '../../game/gating';
 import { screenForPath } from '../../game/screens';
 import type { StepId } from '../../game/steps';
 import { JourneyHeader } from '../layout/JourneyHeader';
@@ -92,7 +93,7 @@ export function CompletedPuzzle({ pathname, children }: { pathname: string; chil
   }, [replaying]);
   const step = PUZZLE_STEPS[pathname];
   const [revisiting] = useState(() => pathname === '/junction'
-    ? game.shared.junction.complete
+    ? junctionCleared(game.team)
     : Boolean(step && game.team?.solved.includes(step)));
   const sharedPending = (step === 'ghost-station' && !game.shared.ghost.revealed)
     || (step === 'network' && !game.shared.network.complete);
@@ -116,7 +117,7 @@ export function CompletedPuzzle({ pathname, children }: { pathname: string; chil
           <span aria-hidden="true">▷</span> {replay.label}
         </button>}
         <Link className="reservation-continue" to={journey.continuePath}>{journey.arrived ? 'See your arrival' : journey.waiting ? 'View departure status' : 'Continue journey'} <span aria-hidden="true">→</span></Link>
-        <Link className="completed-puzzle-home" to="/home">Return to your journey map</Link>
+        <Link className="completed-puzzle-home" to="/home?map=open">Return to your journey map</Link>
       </main>
     </div>
     <Suspense fallback={<p role="status">Loading replay...</p>}>

@@ -5,6 +5,7 @@ import first from '../../assets/video/override-trailer-01.mp4?url';
 import second from '../../assets/video/override-trailer-02.mp4?url';
 import third from '../../assets/video/override-trailer-03.mp4?url';
 import fourth from '../../assets/video/override-trailer-04.mp4?url';
+import './media-reveal.css';
 
 export const OVERRIDE_TRAILER_CLIPS = [first, second, third, fourth] as const;
 export const OVERRIDE_TRAILER_CAPTIONS = [
@@ -92,8 +93,8 @@ export function OverrideTrailer({ teamId, onComplete }: { teamId: string; onComp
   const caption = visible >= 0 ? OVERRIDE_TRAILER_CAPTIONS[visible] : null;
   return <section className="ov-trailer" data-leaving={leaving} aria-label="Case Archive opening">
     <h1 className="sr-only">The Case Archive</h1>
-    <div className="ov-trailer-film" aria-hidden="true">
-      <Art id="coach-x7" mode="fill" eager />
+    <div className="ov-trailer-film media-reveal" data-ready={visible >= 0 || Boolean(error)} aria-hidden="true">
+      {(visible < 0 || error) && <Art id="coach-x7" mode="fill" eager />}
       {OVERRIDE_TRAILER_CLIPS.map((src, index) => <video key={src} ref={(node) => { players.current[index] = node; }}
         {...trailerVideoLoading(src, index, scene, visible)} muted playsInline
         data-visible={index <= visible} data-current={index === visible}

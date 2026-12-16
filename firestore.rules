@@ -6,8 +6,8 @@ rules_version = '2';
 //  * Answers live in `answers/{step}` and are never readable by the browser. These rules read them
 //    internally and compare a salted SHA-256 of the submitted answer, so a team cannot mark a step
 //    solved without the right answer, and cannot download the answers to work them out offline.
-//  * A team can only change its own `teamState`, and only in three ways: join a device, solve the
-//    next step in order, or take a hint. Every other write is denied.
+//  * A team can only change its own `teamState`, and only in four ways: join a device, solve the
+//    next step in order, clear its Junction order, or take a hint. Every other write is denied.
 //  * Rewards (punch positions, hidden words) are readable only after the step that earns them is solved.
 //  * Organizers are users with the custom claim `organizer: true` (set by the seed script).
 //
@@ -18,8 +18,8 @@ rules_version = '2';
 //  * A player who writes a script can spam wrong guesses and burn the daily read quota.
 //  * Hint text ships in the app (it is not secret); only the hint counters are enforced here.
 //  * `journey/shared` is organizer-write only, except for five narrow team transitions: a team
-//    marking its own origin verified (verifyingOwnOrigin()), the Junction (completingJunction()),
-//    the Ghost Passenger reveal (revealingGhost()), the Ghost team's redemption
+//    marking its own origin verified (verifyingOwnOrigin()),
+//    the Ghost Passenger reveal (revealingGhost()), Override readiness (markingOverrideReady()), the Ghost team's redemption
 //    (reversingOverride()), and the Network (completingNetwork()). See docs/data-model.md.
 //  * `organizer/assignment` (only that one document, not the rest of `organizer/*`) is readable by
 //    any signed-in team: revealingGhost() needs the real Ghost team id in the write itself, since a
@@ -54,7 +54,7 @@ service cloud.firestore {
     match /journey/{doc} {
       allow read: if signedIn();
       allow write: if organizer()
-        || (doc == 'shared' && (verifyingOwnOrigin() || completingJunction() || revealingGhost() || markingOverrideReady() || reversingOverride() || completingNetwork()));
+        || (doc == 'shared' && (verifyingOwnOrigin() || revealingGhost() || markingOverrideReady() || reversingOverride() || completingNetwork()));
 
       // Each transition carries the acting team's id (`verifiedBy`, `completedBy`, ...), so the
       // rule can look up that team and check its membership and progress. Every write is limited to
@@ -81,25 +81,6 @@ service cloud.firestore {
           && afterEntry.get('verified', false) == true
           && afterEntry.get('forceReleased', false) == beforeEntry.get('forceReleased', false)
           && after.origins.diff(beforeOrigins).affectedKeys().hasOnly([team.origin]);
-      }
-
-      // Puzzle 2: any signed-in team that has reached the Junction may submit the five control
-      // values and the ticket-letter layer. The values themselves are never read from the client;
-      // they travel the same way an answer does, hashed and checked against answers/junction.
-      function completingJunction() {
-        let before = resource.data;
-        let after = request.resource.data;
-        let teamId = after.completedBy;
-        let team = get(/databases/$(database)/documents/teamState/$(teamId)).data;
-        let variants = get(/databases/$(database)/documents/answers/junction).data.variants;
-        let variant = variants['all'];
-        return signedIn()
-          && request.auth.uid in team.assignedUids
-          && 'origin' in team.solved
-          && before.junction.complete == false
-          && after.diff(before).affectedKeys().hasOnly(['junction', 'completedBy', 'junctionCheck'])
-          && after.junction.complete == true
-          && hashing.sha256(variant.salt + ':' + after.junctionCheck).toHexString().lower() in variant.hashes;
       }
 
       // Puzzle 6: the first team to solve the Ghost Station triggers the simultaneous reveal. The
@@ -273,7 +254,7 @@ service cloud.firestore {
 
       // Facts about the whole game that a step needs first.
       function sharedOk(step) {
-        return step == 'vanishing' ? sharedData().junction.complete == true
+        return step == 'vanishing' ? resource.data.get('junctionComplete', false) == true
           : (step == 'network' ? sharedData().ghost.reversed == true
           : (step == 'last-ticket' ? sharedData().ghost.reversed == true
           : true));
@@ -309,6 +290,22 @@ service cloud.firestore {
           && after.assignedUids.size() == after.assignedUids.toSet().size()
           && after.assignedUids.toSet() == before.assignedUids.toSet().union([request.auth.uid].toSet())
           && (!('lastSeenAt' in after.diff(before).affectedKeys()) || after.lastSeenAt == request.time);
+      }
+
+      // The Junction clearance belongs to this team, never to the first team that submits.
+      function completingJunction() {
+        let before = resource.data;
+        let after = request.resource.data;
+        let variant = get(/databases/$(database)/documents/answers/junction).data.variants['all'];
+        return isMember(before)
+          && before.active == true
+          && 'origin' in before.solved
+          && before.get('junctionComplete', false) == false
+          && after.diff(before).affectedKeys().hasOnly(['junctionComplete', 'junctionCheck'])
+          && after.junctionComplete == true
+          && after.junctionCheck is string && after.junctionCheck.size() <= 128
+          && released('junction')
+          && hashing.sha256(variant.salt + ':' + after.junctionCheck).toHexString().lower() in variant.hashes;
       }
 
       // Complete exactly the next step, at server time, with a correct answer, once it is open.
@@ -351,7 +348,9 @@ service cloud.firestore {
       allow get: if organizer() || isMember(resource.data);
       allow list: if organizer();
       allow create, delete: if organizer();
-      allow update: if organizer() || joining() || solving() || buyingHint();
+      allow update: if organizer() || joining()
+        || (request.resource.data.diff(resource.data).affectedKeys().hasAny(['junctionComplete']) && completingJunction())
+        || solving() || buyingHint();
 
       // Rewards are visible only to the team that has solved the step that earns them.
       match /rewards/{step} {

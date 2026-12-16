@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { dashboardJourney } from '../game/dashboard';
 import { useReducedMotion } from '../settings/settingsContext';
 
@@ -25,6 +25,15 @@ export function JourneyMap({ journey, refreshing, onRefresh }: JourneyMapProps) 
   const destination = useRef<string | null>(null);
   const navigate = useNavigate();
   const reduced = useReducedMotion();
+  const [search, setSearch] = useSearchParams();
+
+  useEffect(() => {
+    if (search.get('map') !== 'open') return;
+    setOpen(true);
+    const next = new URLSearchParams(search);
+    next.delete('map');
+    setSearch(next, { replace: true });
+  }, [search, setSearch]);
 
   useEffect(() => {
     if (!closing) return;

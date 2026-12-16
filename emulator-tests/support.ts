@@ -87,6 +87,7 @@ export async function seedFullGame(networkContributors: string[] = [TEAM_A, 'tea
       assignedUids: [],
       ticket: { number: '1225-0001', coach: 'B2', seat: '12', routeColour: 'Amber' },
       solved: [],
+      junctionComplete: true,
       stepTimes: {},
       attempts: {},
       hints: { total: 0, byStep: {} },

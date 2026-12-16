@@ -46,6 +46,8 @@ export interface TeamState {
   ticketClue?: TicketClueId;
   /** Completed steps, always a prefix of STEP_ORDER. */
   solved: readonly StepId[];
+  /** This team's server-validated Junction clearance; absent on legacy documents. */
+  junctionComplete?: boolean;
   /** Server time each step was completed. The deadmans-brake time is the finish time. */
   stepTimes: Partial<Record<StepId, number>>;
   /** Wrong guesses before each solve, counted by the client and saved with the solve. */

@@ -65,13 +65,11 @@ describe('full seeded demo journey', () => {
     const originState = await readAsOrganizer('journey/shared');
     expect(Object.values(originState?.origins as Record<string, { verified: boolean }>).filter(({ verified }) => verified)).toHaveLength(4);
 
-    const junctionTeam = teams[0];
-    expect(await junctionTeam.api.completeJunction(
-      junctionTeam.team,
-      junctionAnswer('4', '21:15', 'East', 'Green', 'X-7', 'ENTER'),
-    )).toBe(true);
-
     for (const entry of teams) {
+      expect(await entry.api.completeJunction(
+        entry.team,
+        junctionAnswer('4', '21:15', 'East', 'Green', 'X-7', 'ENTER'),
+      )).toBe(true);
       let team = entry.team;
       for (const [step, answer] of [
         ['vanishing', 'Diverted'],

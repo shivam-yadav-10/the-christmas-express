@@ -65,7 +65,7 @@ describe('login page', () => {
     vi.spyOn(api, 'prepareSignIn').mockRejectedValue(new Error('offline'));
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
     try {
-      renderWithProviders(<AppRoutes />, { route: '/login', api });
+      renderWithProviders(<AppRoutes />, { route: '/login', motion: 'reduce', api });
       await waitFor(() => expect(warning).toHaveBeenCalledWith(
         'Login preparation failed; submitting the reservation will retry.',
       ));
@@ -130,6 +130,7 @@ describe('login page', () => {
     const api = renderLogin();
     await userEvent.type(screen.getByLabelText('Team key'), 'demo-one');
     await userEvent.click(screen.getByRole('button', { name: 'Board the train' }));
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Reservation progress' })).not.toBeInTheDocument());
     await settleRouteImports();
     expect(await screen.findByRole('dialog', { name: 'The Boarding Call trailer' })).toBeInTheDocument();
     expect(api.calls).toEqual(['signIn', 'loadSnapshot']);
@@ -143,11 +144,27 @@ describe('login page', () => {
     renderWithProviders(<AppRoutes />, { route: '/login', motion: 'reduce', api });
     await userEvent.type(screen.getByLabelText('Team key'), key);
     await userEvent.click(screen.getByRole('button', { name: 'Board the train' }));
-    const busy = await screen.findByRole('button', { name: /checking your reservation/i });
-    expect(busy).toBeDisabled();
+    const board = await screen.findByRole('region', { name: 'Reservation progress' });
+    expect(board).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('status')).toHaveTextContent('Checking your reservation');
+    expect(screen.queryByRole('button', { name: /board the train/i })).not.toBeInTheDocument();
     expect(screen.getByLabelText('Team key')).toBeDisabled();
     await act(async () => { release(); });
+    expect(screen.getByRole('region', { name: 'Reservation progress' })).toHaveAttribute('data-outcome', 'success');
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Reservation progress' })).not.toBeInTheDocument());
     await settleRouteImports();
     await waitFor(() => expect(screen.getByRole('dialog', { name: 'The Boarding Call trailer' })).toBeInTheDocument());
+  });
+
+  it('glitches the board after a rejected key and restores the form, error and keyboard focus', async () => {
+    renderLogin();
+    await userEvent.type(screen.getByLabelText('Team key'), 'WRONG-KEY');
+    await userEvent.click(screen.getByRole('button', { name: 'Board the train' }));
+    expect(screen.getByRole('region', { name: 'Reservation progress' })).toHaveAttribute('data-outcome', 'failure');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent('That key does not open any door.');
+    expect(screen.getByLabelText('Team key')).toHaveFocus();
+    expect(screen.getByLabelText('Team key')).toHaveValue('WRONG-KEY');
+    expect(screen.queryByRole('region', { name: 'Reservation progress' })).not.toBeInTheDocument();
   });
 });

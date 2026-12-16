@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useGame } from '../game/gameContext';
 import { homePathFor } from '../game/dashboard';
@@ -7,6 +7,7 @@ import { MAX_TEAM_KEY_LENGTH, TEAM_KEY_MESSAGES, teamKeyProblem } from '../game/
 import { SettingsControls } from '../components/SettingsControls';
 import { PlatformBackdrop } from '../components/scene/PlatformBackdrop';
 import { StationSign } from '../components/scene/StationSign';
+import { LoginDepartureBoard } from '../components/LoginDepartureBoard';
 
 const BOARD_ROWS = ['1225 XMAS EXP', 'BOOKING OFFICE', 'TEAM KEY   ----', 'SHOW YOUR KEY'];
 
@@ -15,6 +16,14 @@ export function LoginPage() {
   const [teamKey, setTeamKey] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [outcome, setOutcome] = useState<'checking' | 'success' | 'failure'>('checking');
+  const input = useRef<HTMLInputElement>(null);
+  const finishTransition = useCallback(() => {
+    setBusy(false);
+  }, []);
+  useEffect(() => {
+    if (!busy && error) input.current?.focus();
+  }, [busy, error]);
   const inputId = useId();
   const messageId = useId();
   const { prepareSignIn, status } = game;
@@ -27,7 +36,7 @@ export function LoginPage() {
   }, [prepareSignIn, status]);
 
   // Keep the cinematic opening for new teams; returning passengers arrive at their hub.
-  if (game.status === 'ready') return <Navigate to={homePathFor(game.gateContext())} replace />;
+  if (game.status === 'ready' && !busy) return <Navigate to={homePathFor(game.gateContext())} replace />;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -38,18 +47,22 @@ export function LoginPage() {
       return;
     }
     setError(null);
+    setOutcome('checking');
     setBusy(true);
     try {
       await game.signIn(teamKey);
+      setOutcome('success');
     } catch (caught) {
       setError(caught instanceof LoginError ? caught.message : LOGIN_MESSAGES.unavailable);
-      setBusy(false);
+      setOutcome('failure');
     }
-    // On success the page redirects as soon as the team is loaded, so there is nothing more to do here.
+    // Keep the board mounted until its success/failure transition settles.
   }
 
   return (
-    <main className="relative isolate min-h-dvh overflow-hidden bg-night-950">
+    <>
+    {busy && <LoginDepartureBoard outcome={outcome} onSettled={finishTransition} />}
+    <main hidden={busy} className="relative isolate min-h-dvh overflow-hidden bg-night-950">
       <PlatformBackdrop />
 
       <div className="absolute right-[4%] top-[3.5rem] z-10 hidden origin-top-right scale-[0.74] xl:block min-[90rem]:scale-100 min-[110rem]:scale-[1.12]">
@@ -87,6 +100,7 @@ export function LoginPage() {
               Team key
             </label>
             <input
+              ref={input}
               id={inputId}
               name="teamKey"
               type="text"
@@ -132,5 +146,6 @@ export function LoginPage() {
 
       <SettingsControls className="absolute right-4 top-3 z-20 sm:bottom-5 sm:right-5 sm:top-auto" />
     </main>
+    </>
   );
 }

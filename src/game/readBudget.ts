@@ -14,7 +14,7 @@ export const EVENT_READ_TARGET = 15_000;
 export const WINDOW_ALERT_READS = 25_000;
 
 /** Steps whose rules also read the shared journey. Mirrors `sharedOk` in firestore.rules. */
-const STEPS_NEEDING_SHARED: readonly StepId[] = ['vanishing', 'network', 'last-ticket'];
+const STEPS_NEEDING_SHARED: readonly StepId[] = ['network', 'last-ticket'];
 
 /**
  * Documents the security rules read to check a write that completes a step, in the worst case
@@ -39,6 +39,8 @@ export const ACTION_BUDGETS = {
   signIn: { reads: 2, rulesReads: 0, writes: 1 },
   /** Login-screen transport warm-up, the key, the team, then a fresh schedule. */
   loginInApp: { reads: 4, rulesReads: 0, writes: 1 },
+  /** One team's Junction order: schedule plus answer validation, without a shared read-back. */
+  completeJunction: { reads: 0, rulesReads: 2, writes: 1 },
   /** A refresh before the team has finished Puzzle 1: the team and the schedule. */
   refreshEarly: { reads: 2, rulesReads: 0, writes: 0 },
   /** A refresh afterwards: the team, the schedule and the shared journey. */
@@ -125,7 +127,7 @@ export function estimateEvent(input: Partial<EventAssumptions> = {}): EventEstim
       // About 30% of refreshes happen in the first hour, when most teams are still on Puzzle 1.
       beforeReset: Math.round(devices * a.reloadsPerDevice * 2.5 * 0.3),
     },
-    { id: 'solve', label: 'Solving steps (rule reads)', reads: a.teams * ruleReadsForFullRun(), beforeReset: a.teams * sum(EARLY_STEPS) },
+    { id: 'solve', label: 'Solving steps and Junction (rule reads)', reads: a.teams * (ruleReadsForFullRun() + ACTION_BUDGETS.completeJunction.rulesReads), beforeReset: a.teams * (sum(EARLY_STEPS) + ACTION_BUDGETS.completeJunction.rulesReads) },
     {
       id: 'wrong',
       label: 'Wrong guesses (rule reads)',

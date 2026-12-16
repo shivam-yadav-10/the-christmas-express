@@ -57,7 +57,7 @@ export interface TeamApi {
   loadReward(team: TeamState, step: StepId): Promise<RewardDoc | null>;
   /**
    * Submit the Junction's five control values and ticket letters, already normalized into one
-   * checked string. Marks the shared journey's Junction complete for the whole game on success.
+   * checked string. Marks only this team's Junction complete on success.
    */
   completeJunction(team: TeamState, combined: string): Promise<boolean>;
   /** Trigger the simultaneous Ghost Passenger reveal, once this team has solved the Ghost Station. */

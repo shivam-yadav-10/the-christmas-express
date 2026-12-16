@@ -31,7 +31,7 @@ try {
   const attempts = await db.getAll(...attemptRefs);
   if (teams.size + attempts.filter((attempt) => attempt.exists).length + 2 > 500) throw new Error('Reset exceeds the atomic write limit. No changes were made.');
   if (!shared.exists) throw new Error('Shared journey is missing. No changes were made.');
-  const reset = { solved: [], stepTimes: {}, attempts: {}, hints: { total: 0, byStep: {} }, lastSeenAt: null };
+  const reset = { solved: [], junctionComplete: false, stepTimes: {}, attempts: {}, hints: { total: 0, byStep: {} }, lastSeenAt: null };
   const nextShared = {
     origins: {},
     junction: { complete: false, lettersAccepted: false, accepted: {} },
@@ -54,7 +54,7 @@ try {
           || (attempt.exists && !current[teams.size + 2 + index].updateTime?.isEqual(attempt.updateTime)))) {
         throw new Error('Progress changed during preparation. No reset was performed; retry after players stop.');
       }
-      for (const team of teams.docs) transaction.update(team.ref, { ...reset, answerCheck: FieldValue.delete() });
+      for (const team of teams.docs) transaction.update(team.ref, { ...reset, answerCheck: FieldValue.delete(), junctionCheck: FieldValue.delete() });
       transaction.set(sharedRef, nextShared);
       transaction.delete(winnerRef);
       for (const attempt of attempts) if (attempt.exists) transaction.delete(attempt.ref);
@@ -63,6 +63,7 @@ try {
     for (const [index, team] of teams.docs.entries()) {
       const expected = { ...team.data(), ...reset };
       delete expected.answerCheck;
+      delete expected.junctionCheck;
       if (!isDeepStrictEqual(after[index].data(), expected)) throw new Error('Team reset verification failed.');
     }
     if (!isDeepStrictEqual(after[teams.size].data(), nextShared) || after[teams.size + 1].exists || after.slice(teams.size + 2).some((attempt) => attempt.exists)) throw new Error('Shared reset verification failed.');

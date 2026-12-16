@@ -3,11 +3,12 @@ import { resolve } from 'node:path';
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
 import { arrayUnion, collection, doc, getDoc, getDocs, serverTimestamp, setDoc, Timestamp, updateDoc, writeBatch } from 'firebase/firestore';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { compactAnswer, hashAnswer, lastTicketAnswer } from '../src/game/answers';
+import { compactAnswer, hashAnswer, junctionAnswer, lastTicketAnswer } from '../src/game/answers';
 
 const HOUR = 3_600_000;
 const PAST = () => Timestamp.fromMillis(Date.now() - HOUR);
 const FUTURE = () => Timestamp.fromMillis(Date.now() + HOUR);
+const JUNCTION_ORDER = junctionAnswer('4', '21:15', 'East', 'Green', 'X-7', 'ENTER');
 
 let env: RulesTestEnvironment;
 
@@ -74,6 +75,7 @@ async function seed(options: { releases?: Record<string, Timestamp>; opened?: st
     await setDoc(doc(db, 'answers/prologue'), await answerDoc('prologue', { all: 'Christmas' }));
     await setDoc(doc(db, 'answers/envelope'), await answerDoc('envelope', { A: 'AB12345678901234', B: 'CD12345678901234', all: 'FALLBACK00000000' }));
     await setDoc(doc(db, 'answers/origin'), await answerDoc('origin', { hyderabad: 'Platform 4', mumbai: '21:15' }));
+    await setDoc(doc(db, 'answers/junction'), { variants: { all: { salt: 'junction-test', hashes: [await hashAnswer('junction-test', JUNCTION_ORDER)] } } });
     await setDoc(doc(db, 'answers/vanishing'), await answerDoc('vanishing', { all: 'Diverted' }));
     await setDoc(doc(db, 'answers/bombay'), await answerDoc('bombay', { all: 'Mumbai' }));
     await setDoc(doc(db, 'answers/ghost-station'), await answerDoc('ghost-station', { A: 'welcome back', B: 'not it', all: 'nothing' }));
@@ -432,13 +434,57 @@ describe('release times', () => {
   });
 });
 
+describe('per-team Junction clearance', () => {
+  const clearance = { junctionComplete: true, junctionCheck: JUNCTION_ORDER };
+  const as = () => doc(asDevice('uA'), 'teamState/A');
+
+  it('accepts a correct order for its own team without clearing another team', async () => {
+    await placeTeamA(STEPS_TO_ORIGIN_DONE);
+    await assertSucceeds(updateDoc(as(), clearance));
+    expect((await getDoc(doc(asOrganizer(), 'teamState/A'))).data()?.junctionComplete).toBe(true);
+    expect((await getDoc(doc(asOrganizer(), 'teamState/B'))).data()?.junctionComplete).not.toBe(true);
+    expect((await getDoc(doc(asOrganizer(), 'journey/shared'))).data()?.junction.complete).toBe(false);
+  });
+
+  it('rejects incorrect or oversized orders', async () => {
+    await placeTeamA(STEPS_TO_ORIGIN_DONE);
+    await assertFails(updateDoc(as(), { ...clearance, junctionCheck: 'wrong' }));
+    await assertFails(updateDoc(as(), { ...clearance, junctionCheck: 'x'.repeat(129) }));
+  });
+
+  it('rejects clearing the Junction before finishing the origin', async () => {
+    await assertFails(updateDoc(as(), clearance));
+  });
+
+  it('rejects inactive teams and another team’s device', async () => {
+    await placeTeamA(STEPS_TO_ORIGIN_DONE, { active: false });
+    await assertFails(updateDoc(as(), clearance));
+    await placeTeamA(STEPS_TO_ORIGIN_DONE, { active: true });
+    await assertFails(updateDoc(doc(asDevice('uB'), 'teamState/A'), clearance));
+  });
+
+  it('rejects a held Junction even with a correct order', async () => {
+    await placeTeamA(STEPS_TO_ORIGIN_DONE);
+    await updateDoc(doc(asOrganizer(), 'config/main'), { held: ['junction'] });
+    await assertFails(updateDoc(as(), clearance));
+  });
+
+  it('rejects clearing the Junction while tampering with other progress', async () => {
+    await placeTeamA(STEPS_TO_ORIGIN_DONE);
+    await assertFails(updateDoc(as(), { ...clearance, solved: arrayUnion('vanishing') }));
+    await assertFails(updateDoc(as(), { ...clearance, assignedUids: ['uB'] }));
+  });
+});
+
 describe('steps that wait for the whole game', () => {
   const as = () => doc(asDevice('uA'), 'teamState/A');
 
-  it('keeps Puzzle 3 closed until the Junction is complete', async () => {
+  it('keeps Puzzle 3 closed until this team clears the Junction, ignoring global clearance', async () => {
     await placeTeamA(STEPS_TO_ORIGIN_DONE);
     await assertFails(updateDoc(as(), solve('vanishing', 'Diverted')));
     await env.withSecurityRulesDisabled(async (context) => updateDoc(doc(context.firestore(), 'journey/shared'), { 'junction.complete': true }));
+    await assertFails(updateDoc(as(), solve('vanishing', 'Diverted')));
+    await assertSucceeds(updateDoc(as(), { junctionComplete: true, junctionCheck: JUNCTION_ORDER }));
     await assertSucceeds(updateDoc(as(), solve('vanishing', 'Diverted')));
   });
 

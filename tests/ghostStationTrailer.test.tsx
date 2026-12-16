@@ -74,8 +74,11 @@ describe('Ghost Station arrival', () => {
     expect(videos[1].src).toContain('ghost-station-02');
     expect(videos[2]).not.toHaveAttribute('src');
     expect(videos[3]).not.toHaveAttribute('src');
+    expect(container.querySelector('.ghost-arrival-film')).toHaveAttribute('data-ready', 'false');
     for (let index = 0; index < 4; index++) {
       fireEvent.playing(videos[index]);
+      expect(container.querySelector('.ghost-arrival-film')).toHaveAttribute('data-ready', 'true');
+      expect(container.querySelector('.ghost-arrival-film [data-art]')).toBeNull();
       expect(videos[index]).toHaveAttribute('data-current', 'true');
       expect(container.querySelector('.ghost-arrival-caption')).toBeInTheDocument();
       fireEvent.ended(videos[index]);

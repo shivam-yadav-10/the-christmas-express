@@ -33,7 +33,7 @@ export interface GameApi {
   buyHint: (step: StepId) => Promise<boolean>;
   /** The hidden metadata earned by a solved step, or null if there is none (yet, or ever). */
   loadReward: (step: StepId) => Promise<RewardDoc | null>;
-  /** Submit the Junction's combined answer. Resolves to whether it was accepted. */
+  /** Submit this team's Junction order. Resolves to whether it was accepted. */
   completeJunction: (combined: string) => Promise<boolean>;
   /** Trigger the simultaneous Ghost Passenger reveal. Safe to call more than once. */
   revealGhost: () => Promise<void>;

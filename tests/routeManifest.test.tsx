@@ -20,7 +20,7 @@ describe('Puzzle 3 route manifest', () => {
   it('fades through a matching dark frame before opening Bombay after a correct report', async () => {
     const shared = emptySharedState();
     shared.junction.complete = true;
-    const team = makeTeam({ solved: ['prologue', 'envelope', 'ticket', 'origin'] });
+    const team = makeTeam({ solved: ['prologue', 'envelope', 'ticket', 'origin'], junctionComplete: true });
     const api = createFakeApi({
       keys: { DEMO: team }, signedInAs: team.teamId, config: openConfig(), shared,
       answers: { vanishing: 'diverted' },
@@ -104,7 +104,7 @@ describe('Puzzle 3 route manifest', () => {
   it('clears and reshuffles the filed route after a wrong subsequent slip', async () => {
     const shared = emptySharedState();
     shared.junction.complete = true;
-    const team = makeTeam({ solved: ['prologue', 'envelope', 'ticket', 'origin'] });
+    const team = makeTeam({ solved: ['prologue', 'envelope', 'ticket', 'origin'], junctionComplete: true });
     const api = createFakeApi({ keys: { DEMO: team }, signedInAs: team.teamId, config: openConfig(), shared });
     const { unmount } = renderWithProviders(<AppRoutes />, { route: '/train/manifest', api, session: createMemorySession(team.teamId), motion: 'reduce' });
     await screen.findByRole('heading', { name: 'The Vanishing Destination' });
@@ -158,7 +158,7 @@ describe('Puzzle 3 route manifest', () => {
   it('requires the route reconstruction before accepting the extraction', async () => {
     const shared = emptySharedState();
     shared.junction.complete = true;
-    const team = makeTeam({ solved: ['prologue', 'envelope', 'ticket', 'origin'] });
+    const team = makeTeam({ solved: ['prologue', 'envelope', 'ticket', 'origin'], junctionComplete: true });
     const api = createFakeApi({
       keys: { 'DEMO-ONE': team },
       signedInAs: team.teamId,

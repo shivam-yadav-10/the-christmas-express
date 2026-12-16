@@ -6,9 +6,25 @@ import { createMemorySession } from '../src/firebase/session';
 import { emptySharedState } from '../src/game/model';
 import { STEP_ORDER } from '../src/game/steps';
 import { createFakeApi, makeTeam } from './fakeTeamApi';
-import { renderWithProviders } from './render';
+import { renderWithProviders, settleRouteImports } from './render';
 
 describe('completed puzzle revisits', () => {
+  it('returns to Home with the journey map unfolded without changing progress', async () => {
+    const team = makeTeam({ solved: ['prologue'] });
+    const api = createFakeApi({ keys: { DEMO: team }, signedInAs: team.teamId });
+    renderWithProviders(<AppRoutes />, { route: '/prologue', motion: 'reduce', api, session: createMemorySession(team.teamId) });
+    const link = await screen.findByRole('link', { name: 'Return to your journey map' });
+    expect(link).toHaveAttribute('href', '/home?map=open');
+    await userEvent.click(link);
+    await settleRouteImports();
+    expect(await screen.findByRole('dialog', { name: 'The midnight railway.' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /fold map/i }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(screen.getByRole('button', { name: /unfold your journey/i })).toHaveFocus();
+    expect(api.teams.get(team.teamId)?.solved).toEqual(['prologue']);
+    expect(api.calls).toEqual(['restore', 'loadSnapshot']);
+  });
+
   function revisit(route: string, motion: 'reduce' | 'full' = 'reduce') {
     const team = makeTeam({ solved: [...STEP_ORDER] });
     const shared = emptySharedState();
@@ -60,6 +76,7 @@ describe('completed puzzle revisits', () => {
     const api = revisit('/prologue');
     const replay = await screen.findByRole('button', { name: 'Replay the boarding trailer' });
     await userEvent.click(replay);
+    await settleRouteImports();
     expect(await screen.findByRole('dialog', { name: 'The Boarding Call trailer' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Skip trailer' }));
     await waitFor(() => expect(replay).toHaveFocus());
@@ -70,6 +87,7 @@ describe('completed puzzle revisits', () => {
     const api = revisit('/origin');
     const replay = await screen.findByRole('button', { name: 'Replay the departure journey' });
     await userEvent.click(replay);
+    await settleRouteImports();
     expect(screen.getByRole('dialog', { name: 'Departure journey replay' })).toBeInTheDocument();
     await userEvent.click(await screen.findByRole('button', { name: 'Arrive at the Junction' }));
     await waitFor(() => expect(replay).toHaveFocus());
@@ -81,6 +99,7 @@ describe('completed puzzle revisits', () => {
     const api = revisit('/ghost-station', 'full');
     const replay = await screen.findByRole('button', { name: 'Replay the Ghost Station arrival' });
     await userEvent.click(replay);
+    await settleRouteImports();
     expect(await screen.findByRole('region', { name: 'Ghost Station arrival film' })).toBeInTheDocument();
     fireEvent.keyDown(window, { key: 'Escape' });
     await waitFor(() => expect(replay).toHaveFocus());

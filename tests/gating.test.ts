@@ -153,7 +153,7 @@ describe('release times', () => {
   });
 
   it('needs both the prerequisite and the time: a fast team still waits for the clock', () => {
-    const fast = ctx({ team: team(4), shared: shared({ junction: true }), now: SCHEDULE.vanishing - 1 });
+    const fast = ctx({ team: { ...team(4), junctionComplete: true }, now: SCHEDULE.vanishing - 1 });
     expect(canEnter('route-manifest', fast)).toMatchObject({ allowed: false, reason: 'not-open', status: { state: 'scheduled', opensAt: SCHEDULE.vanishing } });
     expect(canEnter('route-manifest', { ...fast, now: SCHEDULE.vanishing })).toEqual({ allowed: true });
   });
@@ -180,11 +180,17 @@ describe('release times', () => {
   });
 });
 
-describe('the Junction is shared', () => {
+describe('the Junction requires each team’s own clearance', () => {
+  it('preserves access for legacy teams already beyond the Junction', () => {
+    const legacy = ctx({ team: team(5) });
+    expect(canEnter('train', legacy)).toEqual({ allowed: true });
+    expect(nextPathFor(legacy)).toBe('/train/bombay');
+  });
+
   it('lets a team that solved its origin into the console, but not onto the train until the Junction is done', () => {
     expect(canEnter('junction', ctx({ team: team(4) }))).toEqual({ allowed: true });
-    expect(canEnter('train', ctx({ team: team(4) }))).toMatchObject({ allowed: false, reason: 'waiting-for-others', waitingFor: 'junctionComplete', redirect: '/junction' });
-    expect(canEnter('train', ctx({ team: team(4), shared: shared({ junction: true }) }))).toEqual({ allowed: true });
+    expect(canEnter('train', ctx({ team: team(4) }))).toMatchObject({ allowed: false, reason: 'junction-required', redirect: '/junction' });
+    expect(canEnter('train', ctx({ team: { ...team(4), junctionComplete: true } }))).toEqual({ allowed: true });
   });
 
   it('keeps a team that has not solved its origin out of the Junction', () => {
@@ -192,14 +198,15 @@ describe('the Junction is shared', () => {
   });
 
   it('shows the train and Coach X-7 as soon as the Junction is done, before Puzzle 3 opens', () => {
-    const early = ctx({ team: team(4), shared: shared({ junction: true }), now: SCHEDULE.junction + 60 * MINUTE - 1000 * 60 * 40 });
+    const early = ctx({ team: { ...team(4), junctionComplete: true }, now: SCHEDULE.junction + 60 * MINUTE - 1000 * 60 * 40 });
     expect(canEnter('coach-x7', { ...early, now: SCHEDULE.vanishing - 1 })).toEqual({ allowed: true });
     expect(canEnter('route-manifest', { ...early, now: SCHEDULE.vanishing - 1 })).toMatchObject({ allowed: false, reason: 'not-open' });
   });
 
   it('points a team that is waiting for the Junction at the console', () => {
     expect(nextPathFor(ctx({ team: team(4) }))).toBe('/junction');
-    expect(nextPathFor(ctx({ team: team(4), shared: shared({ junction: true }) }))).toBe('/train/manifest');
+    expect(nextPathFor(ctx({ team: team(4), shared: shared({ junction: true }) }))).toBe('/junction');
+    expect(nextPathFor(ctx({ team: { ...team(4), junctionComplete: true } }))).toBe('/train/manifest');
   });
 });
 

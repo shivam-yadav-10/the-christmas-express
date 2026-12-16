@@ -10,6 +10,10 @@ This is the Phase 1 map that spec §21 asks for. The Christmas Express repo star
 - `PageHeading` owns standard title/kicker typography. Bespoke cinematic titles and recovered paper/book layouts retain their own composition.
 - `src/theme/journey.css` is the shared source for UI fonts (also referenced by Tailwind), warm-gold primary actions, focus/disabled states and dark hint cards, including the live iframe puzzles. Existing action class names are compatibility aliases; use `btn-primary` for new actions.
 - `ArtVideoBackground` owns looping artwork, reduced-motion fallback and accessible playback-error notices. `SceneBackdrop` adds fixed page layering and a readability shade.
+- `PlatformVideo` and the arrival/departure films share a readiness fade: artwork stays covered until the first playing frame instead of flashing before video. Decorative loops fall back with a visible notice after 15 seconds without playback; reduced motion retains immediate still artwork.
+- Completed-puzzle map links use `/home?map=open`. Home unfolds the shared map and consumes the query flag, so folding it does not immediately reopen it or fetch more progress.
+- Login reuses `SplitFlapBoard` in `LoginDepartureBoard`: pending messages cycle until authentication and progress loading finish, success fades into the next route, and failure glitches before restoring the key, error and input focus. Reduced motion skips the animated delay.
+- Junction clearance is per team, not global. The arrival button leads an uncleared team to its console even if a legacy shared flag is set; only a server-validated order updates that team's `junctionComplete`. Existing teams already beyond the Junction keep their progress. Deploy `firestore.rules` alongside this release.
 - `liveSrcdoc` injects the shared theme and self-hosted fonts into final puzzles. Live-only styling hides duplicate preview chrome; host motion changes are synchronized without rebuilding the document.
 - `/style-guide` shows the shared navigation, typography and control states in development.
 - `SplitFlapBoard` keeps long rows in a keyboard-scrollable region instead of widening mobile pages.

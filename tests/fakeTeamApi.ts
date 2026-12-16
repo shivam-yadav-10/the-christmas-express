@@ -17,6 +17,7 @@ export function makeTeam(overrides: Partial<TeamState> = {}): TeamState {
     ticket: { number: '1225-0001', coach: 'B2', seat: '12', routeColour: 'Amber' },
     ticketClue: 'reception',
     solved: [],
+    junctionComplete: false,
     stepTimes: {},
     attempts: {},
     hints: { total: 0, byStep: {} },
@@ -158,10 +159,10 @@ export function createFakeApi(options: FakeApiOptions = {}): FakeApi {
       if (!team.solved.includes(step)) return null;
       return options.rewards?.[step] ?? null;
     },
-    async completeJunction(_team, combined) {
+    async completeJunction(team, combined) {
       api.calls.push('complete-junction');
       if (options.junctionAnswer !== undefined && combined !== options.junctionAnswer) return false;
-      shared.junction = { ...shared.junction, complete: true };
+      teams.set(team.teamId, { ...teams.get(team.teamId) ?? team, junctionComplete: true });
       return true;
     },
     async revealGhost(team) {

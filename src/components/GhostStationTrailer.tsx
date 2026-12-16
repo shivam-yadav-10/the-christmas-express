@@ -10,6 +10,7 @@ import second from '../../assets/video/ghost-station-02-forgotten-platform.mp4?u
 import third from '../../assets/video/ghost-station-03-coach-found.mp4?url';
 import fourth from '../../assets/video/ghost-station-04-opened-package.mp4?url';
 import '../pages/ghost-station.css';
+import './media-reveal.css';
 
 const CLIPS = [first, second, third, fourth];
 const CAPTIONS = [
@@ -105,8 +106,8 @@ export function GhostStationTrailer({ onComplete, leaving = false }: { onComplet
       console.warn('Ghost Station soundtrack failed to load.');
       setMusicError('The soundtrack could not load. Retry music or continue without it.');
     }} />
-    <div className="ghost-arrival-film" aria-hidden="true">
-      <Art id="ghost-station" mode="fill" eager />
+    <div className="ghost-arrival-film media-reveal" data-ready={visible >= 0 || Boolean(error)} aria-hidden="true">
+      {(visible < 0 || error) && <Art id="ghost-station" mode="fill" eager />}
       {CLIPS.map((src, index) => <video key={src} ref={node => { players.current[index] = node; }}
         {...trailerVideoLoading(src, index, scene, visible)} muted playsInline
         data-visible={index <= visible} data-current={index === visible}

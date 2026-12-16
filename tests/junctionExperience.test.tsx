@@ -40,18 +40,16 @@ describe('the Junction dispatches', () => {
     }
   });
 
-  it('keeps instrument changes local and refreshes another team’s shared clearance', async () => {
+  it('keeps instrument changes local and never accepts another team’s clearance', async () => {
     const api = await openJunction();
     const calls = [...api.calls];
     await userEvent.click(screen.getByRole('button', { name: 'Increase Departure hour' }));
     await userEvent.click(screen.getByRole('button', { name: 'North' }));
     expect(api.calls).toEqual(calls);
     api.shared.junction.complete = true;
-    await userEvent.click(screen.getByRole('button', { name: 'Check if another team has already sent it' }));
-    expect(await screen.findByRole('button', { name: 'Board the Express' })).toBeEnabled();
-    expect(screen.getByRole('heading', { name: /The line is clear/ })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Board the Express' }));
-    expect(await screen.findByRole('heading', { name: /vanishing/i })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Refresh your team clearance' }));
+    expect(screen.queryByRole('button', { name: 'Board the Express' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Submit to the signal box' })).toBeEnabled();
   });
 
   it('rejects an incorrect order and accepts the assembled five dispatches', async () => {
@@ -75,7 +73,11 @@ describe('the Junction dispatches', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('AUTHORIZATION INCOMPLETE');
     expect(api.shared.junction.complete).toBe(false);
     await user.click(screen.getByRole('button', { name: 'Green' }));
+    const sharedReads = api.calls.filter(call => call === 'loadShared').length;
     await user.click(screen.getByRole('button', { name: 'Submit to the signal box' }));
-    await waitFor(() => expect(api.shared.junction.complete).toBe(true));
+    await waitFor(() => expect(api.teams.get('team-a')?.junctionComplete).toBe(true));
+    expect(api.shared.junction.complete).toBe(false);
+    expect(api.calls.filter(call => call === 'loadShared')).toHaveLength(sharedReads);
+    expect(await screen.findByRole('button', { name: 'Board the Express' })).toBeEnabled();
   });
 });

@@ -62,17 +62,18 @@ One document holds a whole team, so loading the game costs one read.
 | `hints` | `{ total, byStep }` |
 | `lastSeenAt` | Server time of the last sign-in |
 
-Step order: `prologue, envelope, ticket, origin, vanishing, bombay, missing-coach, ghost-station, last-ticket`. The legacy `network` step may still occur between the last two for existing progress, but is no longer required. The Junction is a shared event, and Puzzle 3 stays closed until it is complete.
+Step order: `prologue, envelope, ticket, origin, vanishing, bombay, missing-coach, ghost-station, last-ticket`. The legacy `network` step may still occur between the last two for existing progress, but is no longer required. Every team must separately clear the Junction. `teamState/{teamId}.junctionComplete` records its own clearance; `junctionCheck` carries the combined order checked against `answers/junction`. Missing clearance on legacy documents means incomplete, except that navigation preserves teams already past `vanishing`.
 
 ### What a team may write
 
-Exactly three kinds of update are allowed. Anything else is refused.
+Exactly four kinds of update are allowed. Anything else is refused.
 
 | Update | Conditions |
 |---|---|
 | **Join a device** | Adds only its own uid, at most three devices, optionally stamps `lastSeenAt` with server time. Nothing else changes. |
 | **Solve the next step** | The team is a member; the new `solved` is the old list plus exactly the next step; `stepTimes.<step>` equals server time; the step is open (see release times); any shared condition holds; the answer matches (except ticket, which is an acknowledgement). |
 | **Take a hint** | One hint, for the step the team is on; at most 3 per step and 12 per team. |
+| **Clear the Junction** | Active member, origin solved, Junction released, correct combined order. Changes only `junctionComplete` and `junctionCheck`; cannot clear another team. |
 
 The app sends a solve as `{ solved: arrayUnion(step), 'stepTimes.<step>': serverTimestamp(), answerCheck: { step, value } }`. No read is needed first.
 
@@ -90,7 +91,7 @@ A step opens when its release key is open: `held` beats `opened` beats the clock
 
 | Step | Also needs |
 |---|---|
-| `vanishing` | `journey/shared.junction.complete` |
+| `vanishing` | This team's `junctionComplete == true`; legacy shared clearance is ignored |
 | `network` | `journey/shared.ghost.reversed` |
 | `last-ticket` | `journey/shared.ghost.reversed` |
 
@@ -100,7 +101,7 @@ Rules read other documents with `get()`, and each is billed as a read. The app c
 
 | Action | Direct reads | Rule reads | Writes |
 |---|---|---|---|
-| Sign in, as the app does it (key, team, schedule) | 3 | 0 | 1 |
+| Sign in, including connection warm-up (schedule warm-up, key, team, fresh schedule) | 4 | 0 | 1 |
 | Refresh before Puzzle 1 is solved (team, schedule) | 2 | 0 | 0 |
 | Refresh after Puzzle 1 (adds the shared journey) | 3 | 0 | 0 |
 | Load only the shared journey, after solving Puzzle 1 | 1 | 0 | 0 |
@@ -108,7 +109,9 @@ Rules read other documents with `get()`, and each is billed as a read. The app c
 | Ticket acknowledgement | 0 | 1 (schedule) | 1 |
 | Envelope check-in | 0 | 2 (schedule and team-specific answer) | 1 |
 | Solve a step (schedule, answer) | 0 | 2 | 1 |
-| Puzzle 3 and Brutal 1 (schedule, shared journey, answer) | 0 | 3 | 1 |
+| Junction order (schedule and combined answer) | 0 | 2 | 1 |
+| Puzzle 3 (schedule, answer; clearance is in the existing team document) | 0 | 2 | 1 |
+| Brutal 1 (schedule, shared journey, answer) | 0 | 3 | 1 |
 | Last Ticket (shared journey, answer; it has no schedule) | 0 | 2 | 1 |
 | A wrong answer | 0 | as for a solve, worst case | 1 |
 | Show a reward (the team, then the reward) | 1 | 1 | 0 |
@@ -135,7 +138,6 @@ A team that solves every step once costs 21 rule reads. Each network contributio
 | Function | Who | Precondition | Effect |
 |---|---|---|---|
 | `verifyingOwnOrigin()` | Any team | Has solved `origin` | `origins.<itsOrigin>.verified = true` |
-| `completingJunction()` | Any team past `origin` | `junction.complete == false`; the submitted combined answer hashes to `answers/junction`'s stored hash | `junction.complete = true` |
 | `revealingGhost()` | Any team | Has solved `ghost-station`; `ghost.revealed == false` | `ghost.revealed = true`, `ghost.teamId` copied from `organizer/assignment.ghostTeamId` |
 | `markingOverrideReady()` | Active assigned Ghost team | Ghost Station solved and reveal complete | `ghost.ready = true` |
 | `reversingOverride()` | Active assigned Ghost team | Ghost ready, not yet released, and private verdict hashes to `answers/override` | Atomically records the private attempt and sets `ghost.reversed = true` |

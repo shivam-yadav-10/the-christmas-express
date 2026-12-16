@@ -5,6 +5,44 @@ import { PlatformVideo } from '../src/components/PlatformVideo';
 describe('Platform video crossfade', () => {
   afterEach(() => vi.restoreAllMocks());
 
+  it('keeps the artwork covered until the video plays and covers source changes again', () => {
+    const error = vi.fn();
+    const { container, rerender } = render(<PlatformVideo src="/one.mp4" playing onError={error} />);
+    const background = container.querySelector('.boarding-video-background');
+    expect(background).toHaveAttribute('data-ready', 'false');
+    fireEvent.loadedData(container.querySelector('video')!);
+    expect(background).toHaveAttribute('data-ready', 'false');
+    fireEvent.playing(container.querySelector('video')!);
+    expect(background).toHaveAttribute('data-ready', 'true');
+    rerender(<PlatformVideo src="/two.mp4" playing onError={error} />);
+    expect(background).toHaveAttribute('data-ready', 'false');
+  });
+
+  it('reports a stalled first frame instead of keeping the background covered forever', () => {
+    vi.useFakeTimers();
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const error = vi.fn();
+    const { unmount } = render(<PlatformVideo playing onError={error} />);
+    act(() => vi.advanceTimersByTime(15_000));
+    expect(error).toHaveBeenCalledWith('The background video is taking too long. Showing the still artwork.');
+    unmount();
+  });
+
+  it('cancels the readiness timeout after playback starts', () => {
+    vi.useFakeTimers();
+    const error = vi.fn();
+    const { container, unmount } = render(<PlatformVideo playing onError={error} />);
+    fireEvent.playing(container.querySelector('video')!);
+    act(() => vi.advanceTimersByTime(15_000));
+    expect(error).not.toHaveBeenCalled();
+    unmount();
+  });
+
+  it('shows the still immediately when motion playback is disabled', () => {
+    const { container } = render(<PlatformVideo playing={false} onError={vi.fn()} />);
+    expect(container.querySelector('.boarding-video-background')).toHaveAttribute('data-ready', 'true');
+  });
+
   it('pauses hidden-tab playback and only preloads the first loop player', async () => {
     const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
     const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();

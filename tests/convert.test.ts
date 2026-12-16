@@ -35,6 +35,12 @@ describe('time conversion', () => {
 });
 
 describe('parseTeamState', () => {
+  it('treats missing legacy Junction clearance as incomplete and preserves explicit booleans', () => {
+    expect(parseTeamState('t', rawTeam()).junctionComplete).toBe(false);
+    expect(parseTeamState('t', rawTeam({ junctionComplete: false })).junctionComplete).toBe(false);
+    expect(parseTeamState('t', rawTeam({ junctionComplete: true })).junctionComplete).toBe(true);
+  });
+
   it('reads a complete team document', () => {
     const team = parseTeamState('team-a', rawTeam());
     expect(team).toMatchObject({ teamId: 'team-a', teamName: 'Demo', origin: 'goa', active: true, solved: ['prologue', 'envelope'] });
@@ -64,6 +70,7 @@ describe('parseTeamState', () => {
     ['devices that are not text', { assignedUids: [1] }],
     ['no ticket', { ticket: undefined }],
     ['an invalid ticket clue', { ticketClue: 'unknown' }],
+    ['a nonboolean Junction clearance', { junctionComplete: 'true' }],
     ['a negative count', { attempts: { prologue: -1 } }],
     ['no solved list', { solved: undefined }],
   ])('refuses a team with %s', (_name, overrides) => {

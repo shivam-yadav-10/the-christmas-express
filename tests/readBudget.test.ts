@@ -15,13 +15,13 @@ import {
 import { STEP_ORDER } from '../src/game/steps';
 
 describe('rule reads per step', () => {
-  it('follows what the rules read: the schedule, the shared journey for three steps, and the answer', () => {
+  it('follows what the rules read: the schedule, shared conditions and the answer', () => {
     expect(Object.fromEntries(STEP_ORDER.map((step) => [step, ruleReadsForStep(step)]))).toEqual({
       prologue: 2,
       envelope: 2,
       ticket: 1,
       origin: 2,
-      vanishing: 3,
+      vanishing: 2,
       bombay: 2,
       'missing-coach': 2,
       'ghost-station': 2,
@@ -31,12 +31,12 @@ describe('rule reads per step', () => {
     });
   });
 
-  it('costs a team that solves everything once 22 rule reads', () => {
-    expect(ruleReadsForFullRun()).toBe(22);
+  it('costs a team that solves the ordered steps once 21 rule reads', () => {
+    expect(ruleReadsForFullRun()).toBe(21);
   });
 
   it('turns that into a budget for one solve: one write, no direct reads', () => {
-    expect(solveBudget('vanishing')).toEqual({ reads: 0, rulesReads: 3, writes: 1 });
+    expect(solveBudget('vanishing')).toEqual({ reads: 0, rulesReads: 2, writes: 1 });
     expect(solveBudget('envelope')).toEqual({ reads: 0, rulesReads: 2, writes: 1 });
   });
 });

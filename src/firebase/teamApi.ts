@@ -150,9 +150,9 @@ export function createTeamApi(services: Services, session: SessionStore, counter
     async completeJunction(team, combined) {
       try {
         await countedUpdateDoc(
-          doc(db, 'journey', 'shared'),
-          { 'junction.complete': true, completedBy: team.teamId, junctionCheck: combined },
-          { label: 'complete-junction', counter },
+          doc(db, 'teamState', team.teamId),
+          { junctionComplete: true, junctionCheck: combined },
+          { label: 'complete-junction', rulesReads: 2, counter },
         );
         return true;
       } catch (error) {

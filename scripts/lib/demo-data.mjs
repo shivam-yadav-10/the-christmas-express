@@ -182,6 +182,7 @@ export async function buildDemoDocuments({ timestamp, ticketCodes, now = Date.no
         ticket: demoTicket(team),
         ticketClue: team.ticketClue,
         solved: [],
+        junctionComplete: false,
         stepTimes: {},
         attempts: {},
         hints: { total: 0, byStep: {} },

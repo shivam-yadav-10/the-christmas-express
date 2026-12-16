@@ -80,6 +80,7 @@ export function parseTeamState(id: string, data: Raw): TeamState {
     throw new DataError('The team device list is not valid.');
   }
   if (data.ticketClue !== undefined && !isTicketClueId(data.ticketClue)) throw new DataError('The ticket location puzzle is not valid.');
+  if (data.junctionComplete !== undefined && typeof data.junctionComplete !== 'boolean') throw new DataError('The Junction clearance is not valid.');
   return {
     teamId: id,
     teamName: text(data, 'teamName'),
@@ -90,6 +91,7 @@ export function parseTeamState(id: string, data: Raw): TeamState {
     ticket: ticket(data.ticket),
     ticketClue: data.ticketClue,
     solved: stepList(data.solved),
+    junctionComplete: data.junctionComplete === true,
     stepTimes: stepMap(data.stepTimes, (entry) => toMillis(entry) ?? 0),
     attempts: stepMap(data.attempts, count),
     hints: hints(data.hints),

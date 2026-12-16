@@ -4,6 +4,7 @@ import { OriginTravelPage } from '../src/pages/OriginTravelPage';
 import { AppRoutes } from '../src/App';
 import { createMemorySession } from '../src/firebase/session';
 import { DEPARTURE_LETTERS } from '../src/game/departureDispatch';
+import { emptySharedState } from '../src/game/model';
 import type { OriginId } from '../src/game/origins';
 import { createFakeApi, makeTeam, openConfig } from './fakeTeamApi';
 import { renderWithProviders } from './render';
@@ -31,6 +32,24 @@ afterEach(() => {
 });
 
 describe('Origin departure film', () => {
+  it('arrives at this team’s Junction puzzle even when another team has cleared the shared flag', async () => {
+    const team = makeTeam({ solved: ['prologue', 'envelope', 'ticket', 'origin'] });
+    const shared = emptySharedState();
+    shared.junction.complete = true;
+    const api = createFakeApi({ keys: { DEMO: team }, signedInAs: team.teamId, config: openConfig(), shared });
+    await act(async () => {
+      renderWithProviders(<AppRoutes />, { route: '/origin/travel', motion: 'reduce', api, session: createMemorySession(team.teamId) });
+    });
+    await act(async () => { await vi.dynamicImportSettled(); });
+    fireEvent.click(screen.getByRole('button', { name: 'Arrive at the Junction' }));
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
+    await act(async () => { await vi.dynamicImportSettled(); });
+    fireEvent.click(await screen.findByRole('button', { name: 'Go to the Junction console' }));
+    expect(await screen.findByRole('button', { name: 'Submit to the signal box' })).toBeEnabled();
+    expect(screen.queryByRole('link', { name: 'Continue journey' })).not.toBeInTheDocument();
+    expect(api.teams.get(team.teamId)?.junctionComplete).toBe(false);
+  });
+
   it('uses the new continuous soundtrack with quiet entrance, reminder and exit fades', async () => {
     vi.useFakeTimers();
     const { container, unmount } = await renderDeparture('hyderabad', 'full', true);
@@ -61,6 +80,10 @@ describe('Origin departure film', () => {
     vi.useFakeTimers();
     const { container } = await renderDeparture();
     const videos = container.querySelectorAll('video');
+    expect(container.querySelector('.departure-visuals')).toHaveAttribute('data-ready', 'false');
+    fireEvent.playing(videos[0]);
+    expect(container.querySelector('.departure-visuals')).toHaveAttribute('data-ready', 'true');
+    expect(container.querySelector('.departure-visuals [data-art]')).toBeNull();
     fireEvent.ended(videos[0]);
     fireEvent.playing(videos[1]);
     expect(container.querySelector('[data-shot="station"]')).toHaveAttribute('data-revealed', 'true');

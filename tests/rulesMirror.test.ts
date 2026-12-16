@@ -38,9 +38,11 @@ describe('the read budget matches the security rules', () => {
     expect(solving).toContain('answerOk(step, before, after)');
   });
 
-  it('asks for the shared journey on the same three steps the budget says', () => {
-    const steps = [...body('sharedOk').matchAll(/step == '([a-z-]+)'/g)].map((match) => match[1]);
-    expect(steps.sort()).toEqual(['last-ticket', 'network', 'vanishing']);
+  it('asks for the shared journey only on the two steps the budget says', () => {
+    const steps = [...body('sharedOk').matchAll(/step == '([a-z-]+)' \? ([^\n]+)/g)]
+      .filter((match) => match[2].includes('sharedData()')).map((match) => match[1]);
+    expect(steps.sort()).toEqual(['last-ticket', 'network']);
+    expect(body('sharedOk')).toContain("resource.data.get('junctionComplete', false)");
     const budgeted = STEP_ORDER.filter((step) => ruleReadsForStep(step) - (releaseKeyForStep(step) ? 1 : 0) - (stepNeedsAnswer(step) ? 1 : 0) === 1);
     expect(budgeted.sort()).toEqual(steps.sort());
   });

@@ -11,6 +11,7 @@ import { fadeTrailerVolume } from '../components/trailer/trailerVolume';
 import { CinematicCurtain } from '../components/CinematicCurtain';
 import journeyMusic from '../../assets/music/origin-travel-trailer-music.mp3?url';
 import { trailerVideoLoading } from '../components/trailer/videoLoading';
+import '../components/media-reveal.css';
 import leavingOrigin from '../../assets/video/leaving-the-origin.mp4?url';
 import beyondGlass from '../../assets/video/beyond-the-glass.mp4?url';
 import otherTrains from '../../assets/video/other-trains.mp4?url';
@@ -43,6 +44,7 @@ export function OriginTravelPage({ onReplayFinish }: { onReplayFinish?: () => vo
   const [leaving, setLeaving] = useState(false);
   const [visible, setVisible] = useState(0);
   const [playbackError, setPlaybackError] = useState('');
+  const [videoReady, setVideoReady] = useState(false);
   const [retry, setRetry] = useState(0);
   const players = useRef<(HTMLVideoElement | null)[]>([]);
   const continueRef = useRef<HTMLButtonElement>(null);
@@ -139,11 +141,11 @@ export function OriginTravelPage({ onReplayFinish }: { onReplayFinish?: () => vo
         console.warn('Journey soundtrack failed to load.');
         setMusicError('The soundtrack could not load. Retry music or continue without it.');
       }} />
-      <div className="departure-visuals" aria-hidden="true">
-        <Art id={reducedMotion ? 'junction-station' : `origin-${origin}`} mode="fill" eager />
+      <div className="departure-visuals media-reveal" data-ready={videoReady || finished || Boolean(playbackError)} aria-hidden="true">
+        {(!videoReady || reducedMotion || playbackError) && <Art id={reducedMotion ? 'junction-station' : `origin-${origin}`} mode="fill" eager />}
         {!reducedMotion && SHOTS.map((shot, index) => <div key={shot} className="departure-shot departure-video-shot" data-shot={shot} data-revealed={index <= visible} data-active={visible === index}>
           <video ref={(node) => { players.current[index] = node; }} {...trailerVideoLoading(CLIPS[index], index, scene, visible)} muted playsInline
-            onPlaying={() => { if (!finished && index === scene) { setVisible(index); setPlaybackError(''); } }}
+            onPlaying={() => { if (!finished && index === scene) { setVideoReady(true); setVisible(index); setPlaybackError(''); } }}
             onEnded={() => { if (!finished && index === scene) setScene(index + 1); }}
             onError={() => {
               if (index !== scene) return;

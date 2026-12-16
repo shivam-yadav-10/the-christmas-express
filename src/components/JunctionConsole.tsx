@@ -154,8 +154,8 @@ export function JunctionConsole({ placeName, letter, busy = false, error, reduce
             }} placeholder="-" /></label>)}</div>
           </section>
           <div className="console-footer"><p role="status">{status}</p>{error && <p role="alert">{error}</p>}<button className="send-order" type="submit">{busy ? 'Checking...' : preview ? 'Review departure order' : 'Submit to the signal box'} <span aria-hidden="true">→</span></button>
-            {onRefresh && <button className="refresh-order" type="button" onClick={onRefresh}>Check if another team has already sent it</button>}
-            {preview && <small>Local preview only. No validation, shared unlock, or saved progress.</small>}</div>
+            {onRefresh && <button className="refresh-order" type="button" onClick={onRefresh}>Refresh your team clearance</button>}
+            {preview && <small>Local preview only. No validation, team clearance, or saved progress.</small>}</div>
           </fieldset>
         </form>
         <aside className="dispatches passenger-lights" aria-label="Passenger dispatches">

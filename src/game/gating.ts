@@ -23,6 +23,7 @@ export interface ScreenRule {
   /** The scheduled moment that opens this screen, if any. */
   release?: ReleaseKey;
   audience?: Audience;
+  junction?: boolean;
 }
 
 /** One rule per screen in SCREENS (a test checks nothing is missing). */
@@ -37,9 +38,9 @@ export const SCREEN_RULES: Readonly<Record<string, ScreenRule>> = {
   'junction-arrivals': { access: 'team', steps: ['origin'], release: 'junction' },
   junction: { access: 'team', steps: ['origin'], release: 'junction' },
   // The train and Coach X-7 are visible as soon as the Junction is done; the puzzles open on their own times.
-  train: { access: 'team', steps: ['origin'], shared: ['junctionComplete'] },
-  'coach-x7': { access: 'team', steps: ['origin'], shared: ['junctionComplete'] },
-  'route-manifest': { access: 'team', steps: ['origin'], shared: ['junctionComplete'], release: 'vanishing' },
+  train: { access: 'team', steps: ['origin'], junction: true },
+  'coach-x7': { access: 'team', steps: ['origin'], junction: true },
+  'route-manifest': { access: 'team', steps: ['origin'], junction: true, release: 'vanishing' },
   bombay: { access: 'team', steps: ['vanishing'], release: 'bombay' },
   luggage: { access: 'team', steps: ['bombay'], release: 'missing-coach' },
   'ghost-station': { access: 'team', steps: ['missing-coach'], release: 'ghost-station' },
@@ -57,6 +58,7 @@ export const SCREEN_RULES: Readonly<Record<string, ScreenRule>> = {
 export interface GateTeam {
   id: string;
   solved: readonly StepId[];
+  junctionComplete?: boolean;
 }
 
 export interface GateContext {
@@ -73,6 +75,7 @@ export type GateResult =
   | { allowed: true }
   | { allowed: false; reason: 'sign-in-required'; redirect: string }
   | { allowed: false; reason: 'organizer-only'; redirect: string }
+  | { allowed: false; reason: 'junction-required'; redirect: string }
   | { allowed: false; reason: 'missing-step'; redirect: string; missing: StepId }
   | { allowed: false; reason: 'waiting-for-others'; redirect: string; waitingFor: SharedFlag }
   | { allowed: false; reason: 'wrong-audience'; redirect: string }
@@ -97,6 +100,11 @@ export function sharedFlag(shared: SharedState, flag: SharedFlag): boolean {
   }
 }
 
+/** Existing teams beyond the Junction keep their progress; other teams need their own clearance. */
+export function junctionCleared(team: Pick<GateTeam, 'solved' | 'junctionComplete'> | null): boolean {
+  return Boolean(team && (team.junctionComplete === true || team.solved.includes('vanishing')));
+}
+
 /**
  * The screen a team should be on right now, from what it has done and what the game has done.
  * It never depends on release times: a closed screen sends the team to the waiting room instead.
@@ -109,11 +117,7 @@ export function nextPathFor(ctx: GateContext): string {
   if (!done.has('ticket')) return '/ticket';
   if (!done.has('origin')) return '/origin';
   if (!done.has('vanishing')) {
-    // A team that arrives once the Junction is already done skips both the travel scene and the
-    // console, and goes straight to the train. Otherwise it is sent to the Junction; the travel
-    // animation itself is shown once, locally, right after Puzzle 1 (see OriginPage), not routed
-    // through here, so revisiting this decision never replays it.
-    return ctx.shared.junction.complete ? '/train/manifest' : '/junction';
+    return junctionCleared(ctx.team) ? '/train/manifest' : '/junction';
   }
   if (!done.has('bombay')) return '/train/bombay';
   if (!done.has('missing-coach')) return '/train/luggage';
@@ -152,6 +156,9 @@ export function canEnter(screenId: string, ctx: GateContext): GateResult {
   const missing = rule.steps?.find((step) => !done.has(step));
   if (missing) return { allowed: false, reason: 'missing-step', redirect: nextPathFor(ctx), missing };
 
+  if (rule.junction && !junctionCleared(ctx.team)) {
+    return { allowed: false, reason: 'junction-required', redirect: '/junction' };
+  }
   const waitingFor = rule.shared?.find((flag) => !sharedFlag(ctx.shared, flag));
   if (waitingFor) return { allowed: false, reason: 'waiting-for-others', redirect: waitingPathFor(waitingFor, ctx), waitingFor };
 

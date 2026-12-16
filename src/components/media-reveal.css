@@ -1,0 +1,8 @@
+.media-reveal { opacity: 0; transition: opacity 700ms ease; }
+.media-reveal[data-ready="true"] { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .media-reveal { transition: none; }
+}
+
+[data-motion="reduce"] .media-reveal { transition: none; }

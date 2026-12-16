@@ -3,6 +3,7 @@ import { Art } from '../art/Art';
 import type { ArtAssetId } from '../art/manifest';
 import platformVideo from '../../assets/video/platform-night.mp4?url';
 import './platform-video.css';
+import './media-reveal.css';
 
 /** Overlaps two muted players so the final second dissolves into the next loop. */
 export function PlatformVideo({ playing, onError, src = platformVideo, artId = 'platform-night' }: { playing: boolean; onError: (message: string) => void; src?: string; artId?: ArtAssetId }) {
@@ -10,6 +11,16 @@ export function PlatformVideo({ playing, onError, src = platformVideo, artId = '
   const second = useRef<HTMLVideoElement>(null);
   const active = useRef(0);
   const [visible, setVisible] = useState(() => !document.hidden);
+  const [readySource, setReadySource] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!playing || !visible || readySource === src) return;
+    const timer = window.setTimeout(() => {
+      console.warn('Background video did not become ready in time.');
+      onError('The background video is taking too long. Showing the still artwork.');
+    }, 15_000);
+    return () => window.clearTimeout(timer);
+  }, [playing, visible, readySource, src, onError]);
 
   useEffect(() => {
     const updateVisibility = () => setVisible(!document.hidden);
@@ -75,9 +86,9 @@ export function PlatformVideo({ playing, onError, src = platformVideo, artId = '
     };
   }, [playing, visible, onError, src]);
 
-  return <div className="boarding-video-background">
+  return <div className="boarding-video-background media-reveal" data-ready={!playing || readySource === src}>
     <Art id={artId} mode="fill" eager />
-    {[first, second].map((ref, index) => <video key={`${src}-${index}`} ref={ref} src={src} muted playsInline preload={index === 0 && playing && visible ? 'auto' : 'none'} onError={() => {
+    {[first, second].map((ref, index) => <video key={`${src}-${index}`} ref={ref} src={src} muted playsInline preload={index === 0 && playing && visible ? 'auto' : 'none'} onPlaying={() => setReadySource(src)} onError={() => {
       console.warn('Background video failed to load.');
       onError('The background video is unavailable. Showing the still artwork.');
     }} />)}
