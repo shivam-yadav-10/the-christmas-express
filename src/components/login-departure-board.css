@@ -1,4 +1,7 @@
 .login-departure {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   min-height: 100dvh;
   flex-direction: column;

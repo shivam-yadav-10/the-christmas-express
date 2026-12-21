@@ -63,7 +63,7 @@ export function LoginPage() {
     <>
     {busy && <LoginDepartureBoard outcome={outcome} onSettled={finishTransition} />}
     <main hidden={busy} className="relative isolate min-h-dvh overflow-hidden bg-night-950">
-      <PlatformBackdrop />
+      {!busy && <PlatformBackdrop />}
 
       <div className="absolute right-[4%] top-[3.5rem] z-10 hidden origin-top-right scale-[0.74] xl:block min-[90rem]:scale-100 min-[110rem]:scale-[1.12]">
         <StationSign rows={BOARD_ROWS} boardLabel="Booking office board" status="Open" statusTone="ok" />

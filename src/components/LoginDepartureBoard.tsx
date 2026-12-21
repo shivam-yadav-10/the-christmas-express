@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from '../settings/settingsContext';
 import { SplitFlapBoard } from './SplitFlapBoard';
+import { PlatformBackdrop } from './scene/PlatformBackdrop';
 import './login-departure-board.css';
 
 const CHECKING_ROWS = [
@@ -33,6 +34,7 @@ export function LoginDepartureBoard({ outcome, onSettled }: {
       : CHECKING_ROWS[cycle];
   return <section ref={panel} tabIndex={-1} className="login-departure" data-outcome={outcome} data-reduced={reduced}
     aria-label="Reservation progress" aria-busy={outcome === 'checking'}>
+    <PlatformBackdrop />
     <p className="home-eyebrow">Christmas Express / Booking office</p>
     <div className="login-departure-frame">
       <SplitFlapBoard rows={rows} columns={16} label="Reservation signal board" startBlank />
