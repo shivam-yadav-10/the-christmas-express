@@ -105,17 +105,19 @@
   .home-slip-dialog { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: clamp(1rem, 4vw, 3rem); overflow: auto; color: #eee8db; background: #02080bf2; perspective: 100rem; }
   .home-slip-dialog[open] { display: flex; }
   .home-slip-dialog::backdrop { background: #02080be6; }
+  .home-slip-dialog[data-closing="true"], .home-slip-dialog[data-closing="true"]::backdrop { animation: home-slip-fade-out 0.48s ease-in both; }
+  .home-slip-dialog[data-reduced-motion="true"][data-closing="true"], .home-slip-dialog[data-reduced-motion="true"][data-closing="true"]::backdrop { animation-duration: 0.14s; }
   .home-slip-dialog :where(button, a):focus-visible { outline: 0.125rem solid #243b50; outline-offset: 0.25rem; }
   .home-slip-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
   .home-reservation .home-slip-controls .home-text-button { margin-top: 0; }
   .home-slip-dialog .home-reservation { flex-shrink: 0; animation: home-slip-unfold 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-  .home-slip-dialog[data-closing="true"] .home-reservation { animation: home-slip-unfold 0.48s ease-in reverse both; }
+  .home-slip-dialog[data-closing="true"] .home-reservation { animation: home-slip-fold 0.48s ease-in both; }
   .home-slip-dialog .home-reservation::before, .home-slip-dialog .home-reservation::after { position: absolute; z-index: 2; inset-block: 0; width: 50%; pointer-events: none; background: #cbb792; content: ""; animation: home-slip-leaf 0.75s ease-out both; }
   .home-slip-dialog .home-reservation::before { left: 0; transform-origin: right center; }
   .home-slip-dialog .home-reservation::after { right: 0; transform-origin: left center; }
-  .home-slip-dialog[data-closing="true"] .home-reservation::before, .home-slip-dialog[data-closing="true"] .home-reservation::after { animation: home-slip-leaf 0.48s ease-in reverse both; }
+  .home-slip-dialog[data-closing="true"] .home-reservation::before, .home-slip-dialog[data-closing="true"] .home-reservation::after { animation: home-slip-leaf-fold 0.48s ease-in both; }
   .home-slip-dialog[data-reduced-motion="true"] .home-reservation { animation: home-slip-fade 0.14s ease-out both; }
-  .home-slip-dialog[data-reduced-motion="true"][data-closing="true"] .home-reservation { animation: home-slip-fade 0.14s ease-in reverse both; }
+  .home-slip-dialog[data-reduced-motion="true"][data-closing="true"] .home-reservation { animation: home-slip-fade-out 0.14s ease-in both; }
   .home-slip-dialog[data-reduced-motion="true"] .home-reservation::before, .home-slip-dialog[data-reduced-motion="true"] .home-reservation::after { display: none; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -190,8 +192,24 @@
     100% { opacity: 0; transform: rotateY(85deg); }
   }
 
+  @keyframes home-slip-fold {
+    0% { opacity: 1; transform: rotateX(0) scaleX(1); }
+    65% { opacity: 1; transform: rotateX(6deg) scaleX(0.3); }
+    100% { opacity: 0; transform: rotateX(12deg) scaleX(0.25); }
+  }
+
+  @keyframes home-slip-leaf-fold {
+    0% { opacity: 0; transform: rotateY(85deg); }
+    70%, 100% { opacity: 1; transform: rotateY(0); }
+  }
+
   @keyframes home-slip-fade {
     from { opacity: 0; }
     to { opacity: 1; }
+  }
+
+  @keyframes home-slip-fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
   }
 }
