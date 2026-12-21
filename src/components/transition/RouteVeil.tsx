@@ -14,6 +14,9 @@ export interface VeilOptions {
   state?: unknown;
   /** Overrides the bridge line chosen for the destination. Pass '' for none. */
   line?: string;
+  /** Load the destination module while covered, before navigating to it. */
+  prepare?: () => Promise<unknown>;
+  scrollToTop?: boolean;
 }
 
 interface RouteVeilValue {
@@ -51,8 +54,10 @@ export function RouteVeilProvider({ children }: { children: ReactNode }) {
   const [line, setLine] = useState('');
   const timers = useRef<number[]>([]);
   const busy = useRef(false);
+  const request = useRef(0);
 
   const clear = useCallback(() => {
+    request.current += 1;
     timers.current.forEach((timer) => window.clearTimeout(timer));
     timers.current = [];
   }, []);
@@ -62,28 +67,42 @@ export function RouteVeilProvider({ children }: { children: ReactNode }) {
     const navOptions = { replace: options.replace, state: options.state };
     if (reducedMotion) {
       navigate(resolve(to), navOptions);
+      if (options.scrollToTop) window.scrollTo(0, 0);
       return;
     }
     if (busy.current) return;
     busy.current = true;
     clear();
+    const currentRequest = request.current;
+    const preparation = options.prepare ? Promise.resolve().then(options.prepare).catch((error: unknown) => {
+      // Still navigate on failure so the route's error boundary can show recovery controls.
+      console.warn('Destination preparation failed:', error);
+    }) : null;
     setLine('');
     setPhase('closing');
     const later = (ms: number, run: () => void) => { timers.current.push(window.setTimeout(run, ms)); };
     later(CLOSE_MS, () => {
-      const path = resolve(to);
-      const bridge = options.line ?? BRIDGE_LINES[path] ?? '';
-      navigate(path, navOptions);
-      setLine(bridge);
-      setPhase('holding');
-      later(bridge ? LINE_HOLD_MS : HOLD_MS, () => {
-        setPhase('opening');
-        later(OPEN_MS, () => {
-          setPhase('idle');
-          setLine('');
-          busy.current = false;
+      const arrive = () => {
+        if (request.current !== currentRequest) return;
+        const path = resolve(to);
+        const bridge = options.line ?? BRIDGE_LINES[path] ?? '';
+        navigate(path, navOptions);
+        if (options.scrollToTop) window.scrollTo(0, 0);
+        setLine(bridge);
+        setPhase('holding');
+        later(bridge ? LINE_HOLD_MS : HOLD_MS, () => {
+          setPhase('opening');
+          later(OPEN_MS, () => {
+            setPhase('idle');
+            setLine('');
+            busy.current = false;
+          });
         });
-      });
+      };
+      if (preparation) {
+        setPhase('holding');
+        void preparation.then(arrive);
+      } else arrive();
     });
   }, [clear, navigate, reducedMotion]);
 
@@ -105,7 +124,10 @@ export function useRouteVeil(): RouteVeilValue {
   const context = useContext(RouteVeilContext);
   const navigate = useNavigate();
   return useMemo(() => context ?? {
-    go: (to: Target, options: VeilOptions = {}) => navigate(resolve(to), { replace: options.replace, state: options.state }),
+    go: (to: Target, options: VeilOptions = {}) => {
+      navigate(resolve(to), { replace: options.replace, state: options.state });
+      if (options.scrollToTop) window.scrollTo(0, 0);
+    },
   }, [context, navigate]);
 }
 

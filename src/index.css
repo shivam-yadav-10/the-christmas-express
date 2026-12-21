@@ -358,7 +358,6 @@
     from { opacity: 1; }
     to { opacity: 0; }
   }
-  .prologue-departing-content { pointer-events: none; animation: ticket-depart 0.9s ease-in forwards; }
 
   .ticket-hunt { position: relative; min-height: 100dvh; color: #eadfcf; }
   .ticket-hunt-backdrop { position: fixed; inset: 0; z-index: -1; }

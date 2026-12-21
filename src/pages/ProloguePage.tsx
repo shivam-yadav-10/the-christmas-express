@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useRouteVeil } from '../components/transition/RouteVeil';
 import { PrologueBackdrop } from '../components/scene/PrologueBackdrop';
 import { BoardingTrailer } from '../components/trailer/BoardingTrailer';
 import { SplitFlapBoard } from '../components/SplitFlapBoard';
@@ -37,7 +37,7 @@ function shiftLetter(letter: string, turns: number): string {
 /** The Prologue: a short cinematic, then the shared decode puzzle that resolves to CHRISTMAS. */
 export function ProloguePage() {
   const game = useGame();
-  const navigate = useNavigate();
+  const { go } = useRouteVeil();
   const reducedMotion = useReducedMotion();
   const alreadySolved = game.team?.solved.includes('prologue') ?? false;
   const [trailerState, setTrailerState] = useState<'playing' | 'exiting' | 'done'>(alreadySolved ? 'done' : 'playing');
@@ -80,13 +80,12 @@ export function ProloguePage() {
 
   useEffect(() => {
     if (!departing) return undefined;
-    if (reducedMotion) {
-      navigate('/home', { replace: true });
-      return undefined;
-    }
-    const timer = window.setTimeout(() => navigate('/home', { replace: true }), 900);
-    return () => window.clearTimeout(timer);
-  }, [departing, navigate, reducedMotion]);
+    go('/home', {
+      replace: true,
+      prepare: () => Promise.all([import('./HomePage'), import('../components/scene/midnightDiorama')]),
+      scrollToTop: true,
+    });
+  }, [departing, go]);
 
   if (game.status === 'booting') return null;
 
@@ -109,7 +108,7 @@ export function ProloguePage() {
             <h1 ref={heading} tabIndex={-1} className="prologue-heading">The Boarding Call</h1>
             <p>{INTRO_TEXT}</p>
           </section>}
-          {trailerState === 'done' && !showIntro && <div className={`prologue-layout relative z-10${!reducedMotion ? ' prologue-entering-content' : ''}${departing ? ' prologue-departing-content' : ''}`}>
+          {trailerState === 'done' && !showIntro && <div className={`prologue-layout relative z-10${!reducedMotion ? ' prologue-entering-content' : ''}`}>
             <header className="prologue-story">
               <h1 ref={heading} tabIndex={-1} className="prologue-heading">The Boarding Call</h1>
               <p className="prologue-intro">Decipher the platform dispatch to claim your reservation.</p>
