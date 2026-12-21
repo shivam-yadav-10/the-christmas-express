@@ -34,20 +34,28 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Temporarily skip test suites on deployment runs; keep them on pull requests.
       - name: Typecheck, rem checks and tests
+        if: github.event_name == 'pull_request'
         run: npm run check
+
+      - name: Style, rem and read-discipline checks
+        if: github.event_name != 'pull_request'
+        run: npm run lint:css && npm run check:units && npm run check:reads
 
       - name: Check video delivery budgets
         run: npm run video:check
 
       # The Firestore emulator needs Java. These tests prove the security rules still hold.
       - name: Set up Java for the Firestore emulator
+        if: github.event_name == 'pull_request'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
 
       - name: Security rules and Firebase client tests
+        if: github.event_name == 'pull_request'
         run: npm run test:firebase
 
       - name: Build

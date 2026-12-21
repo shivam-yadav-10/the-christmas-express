@@ -103,9 +103,8 @@ export function CipherWheel({ encoded, decoded, position, turns, onTurn, onSelec
   return (
     <section className="cipher-station" aria-labelledby={`${id}-heading`}>
       <div className="cipher-station-header">
-        <p>Reservation instrument <span>№ 03</span></p>
         <h2 id={`${id}-heading`}>The cipher wheel</h2>
-        <p>Drag the dial to turn it, or scroll over it. Tap either side or use arrow keys to turn one letter at a time.</p>
+        <p>Drag, scroll or use arrow keys to turn the selected letter.</p>
       </div>
       <div
         ref={dial}

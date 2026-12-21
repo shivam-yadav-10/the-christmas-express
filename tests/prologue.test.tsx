@@ -5,6 +5,7 @@ import { AppRoutes } from '../src/App';
 import { createMemorySession } from '../src/firebase/session';
 import { createFakeApi, makeTeam, openConfig } from './fakeTeamApi';
 import { renderWithProviders } from './render';
+import { scrambledCipherTurns } from '../src/pages/ProloguePage';
 
 const KEY = 'DEMO-ONE';
 
@@ -20,13 +21,38 @@ async function skipToPuzzle() {
 
 function decodeStrip() {
   const dial = screen.getByRole('slider', { name: /cipher wheel/i });
+  const solution = 'CHRISTMAS';
   for (let index = 0; index < 9; index += 1) {
     fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Letter ${index + 1}, board`) }));
-    for (let step = 0; step < 3; step += 1) fireEvent.keyDown(dial, { key: 'ArrowLeft' });
+    alignLetter(dial, solution[index]);
   }
 }
 
+function alignLetter(dial: HTMLElement, letter: string) {
+  const current = Number(dial.getAttribute('aria-valuenow'));
+  const target = letter.charCodeAt(0) - 65;
+  const difference = ((target - current + 39) % 26) - 13;
+  for (let step = 0; step < Math.abs(difference); step += 1) {
+    fireEvent.keyDown(dial, { key: difference < 0 ? 'ArrowLeft' : 'ArrowRight' });
+  }
+}
+
+function currentLetter(dial: HTMLElement) {
+  return String.fromCharCode(65 + Number(dial.getAttribute('aria-valuenow')));
+}
+
 describe('the Prologue decode puzzle', () => {
+  it('scrambles every letter, requires both turn directions and varies between visits', () => {
+    const starts = Array.from({ length: 50 }, scrambledCipherTurns);
+    for (const turns of starts) {
+      const distance = turns.map(turn => turn + 3);
+      expect(distance.every(value => Math.abs(value) >= 1 && Math.abs(value) <= 12)).toBe(true);
+      expect(distance.some(value => value < 0)).toBe(true);
+      expect(distance.some(value => value > 0)).toBe(true);
+    }
+    expect(new Set(starts.map(turns => turns.join(','))).size).toBeGreaterThan(1);
+  });
+
   it('dissolves into the puzzle after skipping without allowing repeated exits', async () => {
     const { api, session } = signedIn();
     await act(async () => {
@@ -67,12 +93,11 @@ describe('the Prologue decode puzzle', () => {
     expect(document.querySelector('video')).toBeNull();
     await skipToPuzzle();
     expect(screen.getByLabelText('Decoded word')).toBeInTheDocument();
-    expect(screen.getByText(/a train arrived with no driver/i)).not.toBeVisible();
-    await userEvent.click(screen.getByText('What happened in the trailer?'));
-    expect(screen.getByText(/a train arrived with no driver/i)).toBeVisible();
+    expect(screen.queryByText('What happened in the trailer?')).not.toBeInTheDocument();
+    expect(screen.getByText('The clock is three minutes fast.')).toBeInTheDocument();
   });
 
-  it('places the board, wheel, and answer in separate responsive columns', async () => {
+  it('keeps one dispatch above the wheel and decoded strip', async () => {
     const { api, session } = signedIn();
     renderWithProviders(<AppRoutes />, { route: '/prologue', motion: 'reduce', api, session });
     await skipToPuzzle();
@@ -85,19 +110,18 @@ describe('the Prologue decode puzzle', () => {
     expect(board.closest('header')).not.toContainElement(screen.getByLabelText('Decoded word'));
   });
 
-  it('decodes each selected character independently and transfers the assembled word without submitting', async () => {
+  it('decodes each selected character independently and fills the slip without submitting', async () => {
     const { api, session } = signedIn();
     renderWithProviders(<AppRoutes />, { route: '/prologue', motion: 'reduce', api, session });
     await skipToPuzzle();
     const dial = screen.getByRole('slider', { name: /cipher wheel/i });
     for (let index = 0; index < 9; index += 1) {
       if (index > 0) await userEvent.click(screen.getByRole('button', { name: 'Next letter' }));
-      for (let step = 0; step < 3; step += 1) fireEvent.keyDown(dial, { key: 'ArrowLeft' });
+      alignLetter(dial, 'CHRISTMAS'[index]);
     }
-    expect(screen.getByText('CHRISTMAS')).toBeInTheDocument();
-    expect(screen.getByLabelText('Decoded word')).toHaveValue('');
-    await userEvent.click(screen.getByRole('button', { name: /use this word on the slip/i }));
     expect(screen.getByLabelText('Decoded word')).toHaveValue('CHRISTMAS');
+    expect(screen.getByLabelText('Decoded word')).toHaveAttribute('readonly');
+    expect(screen.queryByRole('button', { name: /use this word on the slip/i })).not.toBeInTheDocument();
     expect(api.teams.get('team-a')?.solved).toEqual([]);
     await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
     expect(await screen.findByRole('heading', { name: /the night is young/i })).toBeInTheDocument();
@@ -108,13 +132,14 @@ describe('the Prologue decode puzzle', () => {
     renderWithProviders(<AppRoutes />, { route: '/prologue', motion: 'reduce', api, session });
     await skipToPuzzle();
     const dial = screen.getByRole('slider', { name: /cipher wheel/i });
-    for (let step = 0; step < 6; step += 1) fireEvent.keyDown(dial, { key: 'ArrowLeft' });
+    alignLetter(dial, 'A');
+    fireEvent.keyDown(dial, { key: 'ArrowLeft' });
     expect(screen.getByRole('button', { name: 'Letter 1, board F, currently Z' })).toHaveAttribute('aria-pressed', 'true');
     await userEvent.click(screen.getByRole('button', { name: /Letter 2, board K/ }));
     fireEvent.keyDown(dial, { key: 'ArrowRight' });
     await userEvent.click(screen.getByRole('button', { name: /Letter 1, board F/ }));
     expect(screen.getByText(/Letter 1: F becomes Z/)).toBeInTheDocument();
-    expect(screen.getByText('ZLULVWPDV')).toBeInTheDocument();
+    expect(screen.getByLabelText('Decoded word')).toHaveAttribute('value', expect.stringMatching(/^Z/));
     expect(screen.getByRole('button', { name: 'Previous letter' })).toBeDisabled();
   });
 
@@ -123,17 +148,18 @@ describe('the Prologue decode puzzle', () => {
     renderWithProviders(<AppRoutes />, { route: '/prologue', motion: 'reduce', api, session });
     await skipToPuzzle();
     const dial = screen.getByRole('slider', { name: /cipher wheel/i });
+    const first = Number(dial.getAttribute('aria-valuenow'));
     fireEvent.wheel(dial, { deltaY: -20 });
-    expect(dial).toHaveAttribute('aria-valuetext', 'Current letter F, moved back 0 places');
+    expect(dial).toHaveAttribute('aria-valuenow', String(first));
     fireEvent.wheel(dial, { deltaY: -20 });
-    expect(dial).toHaveAttribute('aria-valuetext', 'Current letter E, moved back 1 place');
+    expect(dial).toHaveAttribute('aria-valuenow', String((first + 25) % 26));
     fireEvent.wheel(dial, { deltaY: -20 });
     await userEvent.click(screen.getByRole('button', { name: 'Next letter' }));
+    const second = Number(dial.getAttribute('aria-valuenow'));
     fireEvent.wheel(dial, { deltaY: -20 });
-    expect(dial).toHaveAttribute('aria-valuetext', 'Current letter K, moved back 0 places');
+    expect(dial).toHaveAttribute('aria-valuenow', String(second));
     fireEvent.wheel(dial, { deltaY: -20 });
-    expect(dial).toHaveAttribute('aria-valuetext', 'Current letter J, moved back 1 place');
-    expect(screen.getByText('EJULVWPDV')).toBeInTheDocument();
+    expect(dial).toHaveAttribute('aria-valuenow', String((second + 25) % 26));
   });
 
   it('turns by dragging the dial and does not add a tap on release', async () => {
@@ -141,6 +167,7 @@ describe('the Prologue decode puzzle', () => {
     renderWithProviders(<AppRoutes />, { route: '/prologue', motion: 'reduce', api, session });
     await skipToPuzzle();
     const dial = screen.getByRole('slider', { name: /cipher wheel/i });
+    alignLetter(dial, 'F');
     vi.spyOn(dial, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 200, 200));
     dial.setPointerCapture = vi.fn();
     dial.hasPointerCapture = vi.fn(() => true);
@@ -158,7 +185,7 @@ describe('the Prologue decode puzzle', () => {
     pointer('pointermove', 156.57, 43.43);
     pointer('pointerup', 156.57, 43.43);
     expect(dial).toHaveAttribute('aria-valuetext', 'Current letter C, moved back 3 places');
-    expect(screen.getByText('CKULVWPDV')).toBeInTheDocument();
+    expect(currentLetter(dial)).toBe('C');
   });
 
   it('blocks known-answer entry and direct submission until every letter is deciphered', async () => {
@@ -167,10 +194,9 @@ describe('the Prologue decode puzzle', () => {
     await skipToPuzzle();
     const input = screen.getByLabelText('Decoded word');
     expect(input).toBeDisabled();
-    expect(screen.getByRole('button', { name: /use this word on the slip/i })).toBeDisabled();
     fireEvent.change(input, { target: { value: 'christmas' } });
     fireEvent.submit(input.closest('form')!);
-    expect(screen.getByRole('alert')).toHaveTextContent(/Decipher every letter/);
+    expect(screen.getByRole('alert')).toHaveTextContent(/Align every dial/);
     expect(api.calls.filter((call) => call === 'submit:prologue')).toHaveLength(0);
     expect(api.teams.get('team-a')?.solved).toEqual([]);
     decodeStrip();
@@ -180,28 +206,6 @@ describe('the Prologue decode puzzle', () => {
     expect(screen.getByRole('button', { name: 'Submit' })).toBeDisabled();
     fireEvent.submit(input.closest('form')!);
     expect(api.calls.filter((call) => call === 'submit:prologue')).toHaveLength(0);
-  });
-
-  it('rejects a wrong answer and accepts the real word only after deciphering the strip', async () => {
-    const clock = vi.spyOn(Date, 'now');
-    let now = 1_000_000;
-    clock.mockImplementation(() => now);
-    const { api, session } = signedIn();
-    renderWithProviders(<AppRoutes />, { route: '/prologue', motion: 'reduce', api, session });
-    await skipToPuzzle();
-    decodeStrip();
-
-    await userEvent.type(screen.getByLabelText('Decoded word'), 'HANUKKAH');
-    await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent(/not quite/i);
-
-    // The guess limiter holds a team back for a moment after a wrong answer.
-    now += 2000;
-    await userEvent.clear(screen.getByLabelText('Decoded word'));
-    await userEvent.type(screen.getByLabelText('Decoded word'), 'christmas');
-    await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
-    expect(await screen.findByRole('heading', { level: 1, name: /the night is young/i })).toBeInTheDocument();
-    clock.mockRestore();
   });
 
   it('shows recorded completion for a team revisiting after solving it', async () => {
@@ -217,6 +221,7 @@ describe('the Prologue decode puzzle', () => {
     renderWithProviders(<AppRoutes />, { route: '/prologue', motion: 'reduce', api, session });
     await skipToPuzzle();
     expect(await screen.findByRole('note')).toHaveTextContent('FKULVWPDV');
+    await userEvent.click(screen.getByText('Need a hint?'));
     expect(screen.getByRole('button', { name: /use a hint/i })).toBeInTheDocument();
   });
 

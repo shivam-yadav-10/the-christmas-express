@@ -17,6 +17,19 @@ const TRAILER_EXIT_MS = 1400;
 const INTRO_MS = 7000;
 const INTRO_TEXT = 'The empty train has opened its doors, but the platform board demands boarding clearance. Decipher its message to claim your reservation.';
 
+/** Scramble every dial away from its answer, with both directions needed across the strip. */
+export function scrambledCipherTurns() {
+  const firstDirection = Math.random() < 0.5 ? -1 : 1;
+  const offsets = Array.from(CIPHER_WORD, (_, index) => (
+    (index % 2 === 0 ? firstDirection : -firstDirection) * (1 + Math.floor(Math.random() * 12))
+  ));
+  for (let index = offsets.length - 1; index > 0; index -= 1) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [offsets[index], offsets[other]] = [offsets[other], offsets[index]];
+  }
+  return offsets.map(offset => offset - 3);
+}
+
 function shiftLetter(letter: string, turns: number): string {
   return String.fromCharCode(65 + ((letter.charCodeAt(0) - 65 + turns) % 26 + 26) % 26);
 }
@@ -30,9 +43,8 @@ export function ProloguePage() {
   const [trailerState, setTrailerState] = useState<'playing' | 'exiting' | 'done'>(alreadySolved ? 'done' : 'playing');
   const heading = useRef<HTMLHeadingElement>(null);
   const transitioning = useRef(false);
-  const [turns, setTurns] = useState(() => Array.from(CIPHER_WORD, () => 0));
+  const [turns, setTurns] = useState(scrambledCipherTurns);
   const [position, setPosition] = useState(0);
-  const [answer, setAnswer] = useState('');
   const [departing, setDeparting] = useState(false);
   const [introComplete, setIntroComplete] = useState(alreadySolved);
   const showIntro = !introComplete && !reducedMotion;
@@ -99,15 +111,9 @@ export function ProloguePage() {
           </section>}
           {trailerState === 'done' && !showIntro && <div className={`prologue-layout relative z-10${!reducedMotion ? ' prologue-entering-content' : ''}${departing ? ' prologue-departing-content' : ''}`}>
             <header className="prologue-story">
-              <p className="prologue-kicker">The Boarding Call <span> / </span> 1225</p>
               <h1 ref={heading} tabIndex={-1} className="prologue-heading">The Boarding Call</h1>
-              <p className="prologue-intro">{INTRO_TEXT}</p>
-              <details className="mt-4 max-w-md text-sm text-parchment/75">
-                <summary className="cursor-pointer text-gold-soft">What happened in the trailer?</summary>
-                <p className="mt-2">At an unnamed station, a train arrived with no driver or visible passengers. Only a guard&rsquo;s lantern swung at the last coach. Shadowy figures appeared on the platform. The doors opened, and the board called for boarding clearance.</p>
-              </details>
+              <p className="prologue-intro">Decipher the platform dispatch to claim your reservation.</p>
               <div className="prologue-board">
-                <p>Platform dispatch <span>01</span></p>
                 <SplitFlapBoard label="Departure board" rows={CIPHER_BOARD} columns={18} size="md" startBlank={!reducedMotion} className="prologue-flap" />
               </div>
               {boardReleased && (
@@ -116,7 +122,6 @@ export function ProloguePage() {
                 </p>
               )}
               <blockquote className="prologue-clue">
-                <span>Found beneath the clock</span>
                 &ldquo;When the clock runs fast, the letters follow.&rdquo;
                 <small>The clock is three minutes fast.</small>
               </blockquote>
@@ -130,9 +135,8 @@ export function ProloguePage() {
               onTurn={(direction) => setTurns((current) => current.map((count, index) => index === position ? count + direction : count))}
             />
             <section className="prologue-answer" aria-labelledby="decoded-strip-heading">
-              <p className="prologue-kicker">Passenger record <span> / </span> 03</p>
               <h2 id="decoded-strip-heading">Your decoded word</h2>
-              <p className="prologue-answer-intro">Select a letter to work on it. Your changes stay on the strip as you move between letters.</p>
+              <p className="prologue-answer-intro">The dials have been scrambled. Decode the board using the clock clue, then select each letter and turn its dial to match.</p>
               <div className="cipher-strip" role="group" aria-label="Select a letter to decode">
                 {letters.map((letter, index) => (
                   <button
@@ -147,18 +151,20 @@ export function ProloguePage() {
                   </button>
                 ))}
               </div>
-              <p className="cipher-strip-result" aria-live="polite">Current word: <strong>{decoded}</strong></p>
-              <button type="button" className="cipher-copy" disabled={!deciphered} onClick={() => { if (deciphered) setAnswer(decoded); }}>Use this word on the slip <span aria-hidden="true">→</span></button>
               <AnswerForm
                 step="prologue"
                 label="Decoded word"
                 placeholder="? ? ? ? ? ? ? ? ?"
                 rejectedMessage="Not quite. The board is still flickering the same message."
-                controlled={{ value: answer, onChange: setAnswer }}
-                lockedMessage={deciphered ? undefined : 'Decipher every letter on the cipher strip before completing your boarding slip.'}
+                controlled={{ value: decoded, onChange: () => undefined }}
+                readOnly
+                lockedMessage={deciphered ? undefined : 'Align every dial to the decoded word before submitting.'}
                 onSolved={() => setDeparting(true)}
               >
-                <HintSection step="prologue" />
+                <details className="prologue-hints">
+                  <summary>Need a hint?</summary>
+                  <HintSection step="prologue" />
+                </details>
               </AnswerForm>
             </section>
           </div>}

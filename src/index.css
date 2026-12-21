@@ -413,51 +413,46 @@
 
   .prologue-layout {
     display: grid;
-    width: min(100%, 96rem);
+    width: min(100%, 72rem);
     grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
     margin: auto;
     padding: 6rem clamp(1.25rem, 3vw, 3.5rem) 8rem;
   }
 
-  .prologue-story { min-width: 0; }
+  .prologue-story { min-width: 0; grid-column: 1 / -1; }
   .prologue-kicker { font-family: theme("fontFamily.board"); font-size: 0.65rem; letter-spacing: 0.22em; color: #d3b68c; text-transform: uppercase; }
   .prologue-kicker span { color: #9c625a; }
   .prologue-heading { margin-top: 1rem; font-family: theme("fontFamily.display"); font-size: clamp(2.7rem, 4vw, 4.5rem); line-height: 0.98; color: #f4ebdc; }
   .prologue-scene-intro .prologue-heading { font-size: clamp(3rem, 7vw, 6rem); animation: prologue-intro-in 1.8s ease-out both; }
-  .prologue-intro { max-width: 27rem; margin-top: 1.5rem; font-size: 1.05rem; line-height: 1.7; color: #d1c9ba; }
+  .prologue-intro { margin-top: 1rem; font-size: 1rem; line-height: 1.6; color: #d1c9ba; }
 
   .prologue-board {
     width: fit-content;
     max-width: 100%;
-    margin-top: 2rem;
+    margin-top: 1.5rem;
     padding: 1rem;
     background: rgb(5 10 12 / 94%);
     border: 0.0625rem solid rgb(177 143 96 / 45%);
     border-radius: 0.7rem;
-    box-shadow: 0 1rem 2rem rgb(0 0 0 / 35%), inset 0 0 1.5rem rgb(0 0 0 / 55%);
   }
 
-  .prologue-board > p { display: flex; justify-content: space-between; margin-bottom: 0.75rem; font-family: theme("fontFamily.board"); font-size: 0.6rem; letter-spacing: 0.2em; color: #b4a58c; text-transform: uppercase; }
   .prologue-board .prologue-flap { font-size: clamp(0.625rem, 3vw, 1rem); }
   .prologue-story > [role="note"] { margin-top: 1rem; }
-  .prologue-clue { max-width: 25rem; margin-top: 1.5rem; padding: 0.5rem 0 0.5rem 1rem; font-family: theme("fontFamily.display"); font-size: 1.35rem; line-height: 1.2; color: #e3d3b9; border-left: 0.125rem solid #a87d52; }
+  .prologue-clue { margin-top: 1.5rem; padding: 0.5rem 0 0.5rem 1rem; font-family: theme("fontFamily.display"); font-size: 1.25rem; line-height: 1.4; color: #e3d3b9; border-left: 0.125rem solid #a87d52; }
   .prologue-clue span, .prologue-clue small { display: block; font-family: theme("fontFamily.board"); font-size: 0.6rem; line-height: 1.7; letter-spacing: 0.12em; color: #b9a891; }
   .prologue-clue span { margin-bottom: 0.5rem; text-transform: uppercase; }
   .prologue-clue small { margin-top: 0.6rem; }
 
   .cipher-station {
     width: 100%;
-    max-width: 30rem;
-    padding: 1.3rem;
+    padding: 1.5rem;
     color: #e9dbc6;
-    background: linear-gradient(145deg, rgb(29 38 35 / 96%), rgb(7 13 14 / 97%) 65%);
-    border: 0.0625rem solid #806c50;
+    background: rgb(13 21 22 / 92%);
+    border: 0.0625rem solid rgb(177 143 96 / 25%);
     border-radius: 0.8rem;
-    box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 45%), inset 0 0 0 0.25rem rgb(199 170 113 / 6%);
   }
 
-  .cipher-station-header > p:first-child { display: flex; justify-content: space-between; font-family: theme("fontFamily.board"); font-size: 0.6rem; letter-spacing: 0.16em; color: #c0a57b; text-transform: uppercase; }
   .cipher-station-header h2, .prologue-answer h2 { margin-top: 0.7rem; font-family: theme("fontFamily.display"); font-size: 2rem; line-height: 1; color: #f2e7d7; }
   .cipher-station-header > p:last-child, .prologue-answer-intro { margin-top: 0.7rem; font-size: 0.83rem; line-height: 1.55; color: #c0b9a9; }
 
@@ -493,20 +488,17 @@
   .cipher-position-controls { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-top: 1rem; font-family: theme("fontFamily.board"); font-size: 0.6rem; color: #c2b198; text-transform: uppercase; }
   .cipher-position-controls button { min-height: 2.75rem; padding: 0.4rem; text-decoration: underline; text-underline-offset: 0.25rem; }
 
-  .prologue-answer { min-width: 0; width: 100%; max-width: 30rem; }
+  .prologue-answer { min-width: 0; width: 100%; }
   .cipher-strip { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 0.2rem; margin-top: 1.5rem; }
   .cipher-strip button { min-width: 0; min-height: 3.75rem; padding: 0.25rem 0; background: rgb(17 25 24 / 95%); border: 0.0625rem solid #625748; border-radius: 0.25rem; }
-  .cipher-strip button[aria-pressed="true"] { background: #3a3427; border-color: #e1bb7e; box-shadow: 0 0 1rem rgb(217 177 111 / 20%); }
+  .cipher-strip button[aria-pressed="true"] { background: #3a3427; border-color: #e1bb7e; }
   .cipher-strip span, .cipher-strip strong { display: block; text-align: center; font-family: theme("fontFamily.board"); }
   .cipher-strip span { font-size: 0.6rem; color: #a89d89; }
   .cipher-strip strong { margin-top: 0.3rem; font-size: 1rem; color: #f2ddba; }
-  .cipher-strip-result { margin-top: 0.8rem; font-family: theme("fontFamily.board"); font-size: 0.67rem; line-height: 1.6; color: #c3b39c; }
-  .cipher-strip-result strong { color: #f2ddba; letter-spacing: 0.1em; overflow-wrap: anywhere; }
-  .cipher-copy { width: 100%; min-height: 2.75rem; margin: 1rem 0 1.5rem; padding: 0.6rem; font-family: theme("fontFamily.board"); font-size: 0.68rem; letter-spacing: 0.06em; color: #ebd8b8; text-align: left; text-transform: uppercase; background: rgb(31 40 34 / 95%); border: 0.0625rem solid #8c7657; border-radius: 0.3rem; }
-  .cipher-copy span { float: right; }
-  .prologue-answer form { max-width: none; }
+  .prologue-answer form { max-width: none; margin-top: 1.5rem; }
+  .prologue-hints { margin-top: 1rem; font-size: 0.875rem; }
+  .prologue-hints summary { cursor: pointer; padding-block: 0.75rem; }
   .cipher-position-controls button:disabled { opacity: 0.35; }
-  .cipher-copy:hover { background: #464435; }
 
   .prologue-atmosphere { position: absolute; inset: 0; overflow: hidden; }
   .prologue-light-beam { position: absolute; top: 10%; right: -15%; width: 75%; height: 90%; background: conic-gradient(from 230deg at 75% 40%, transparent 0deg, rgb(223 184 125 / 10%) 20deg, transparent 38deg); transform-origin: 75% 40%; animation: prologue-beam 16s ease-in-out infinite alternate; }
@@ -516,7 +508,10 @@
   .prologue-dust { position: absolute; inset: -10%; opacity: 0.45; background-image: radial-gradient(circle, rgb(243 216 163 / 70%) 0.06rem, transparent 0.09rem), radial-gradient(circle, rgb(198 217 201 / 50%) 0.04rem, transparent 0.08rem); background-size: 11rem 13rem, 17rem 19rem; animation: prologue-dust-drift 28s linear infinite; }
 
   @media (width >= 64rem) {
-    .prologue-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: clamp(1.25rem, 2.5vw, 3rem); }
+    .prologue-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 2rem; }
+    .prologue-story { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 2rem; align-items: start; }
+    .prologue-story .prologue-heading, .prologue-story .prologue-intro, .prologue-story .prologue-clue, .prologue-story > [role="note"] { grid-column: 1; }
+    .prologue-story .prologue-board { grid-column: 2; grid-row: 1 / 5; margin-top: 1rem; }
     .prologue-board .prologue-flap { font-size: clamp(0.65rem, 1.15vw, 1rem); }
   }
 
