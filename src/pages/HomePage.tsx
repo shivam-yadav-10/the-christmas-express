@@ -7,51 +7,10 @@ import { LogoutButton } from '../components/LogoutButton';
 import { SettingsControls } from '../components/SettingsControls';
 import { useGame } from '../game/gameContext';
 import { dashboardJourney } from '../game/dashboard';
-import { MAX_TEAM_HINTS, type RewardDoc } from '../game/model';
+import { MAX_TEAM_HINTS } from '../game/model';
 import { originById } from '../game/origins';
 
-function RecoveredClues() {
-  const game = useGame();
-  const [reward, setReward] = useState<RewardDoc | null>(null);
-  const [state, setState] = useState<'idle' | 'loading' | 'loaded' | 'error'>('idle');
-  const busy = useRef(false);
-  const earned = game.team?.solved.includes('origin');
-
-  async function openLedger() {
-    if (!earned || busy.current) return;
-    busy.current = true;
-    setState('loading');
-    try {
-      setReward(await game.loadReward('origin'));
-      setState('loaded');
-    } catch (error) {
-      console.warn('Recovered clues could not be loaded:', error instanceof Error ? error.name : 'Unknown error');
-      setState('error');
-    } finally {
-      busy.current = false;
-    }
-  }
-
-  return (
-    <section className="home-ledger" aria-labelledby="home-clues-heading">
-      <div className="home-section-heading"><div><p className="home-eyebrow">The evidence locker</p><h2 id="home-clues-heading">Things worth keeping.</h2></div><span aria-hidden="true">✧</span></div>
-      {!earned ? (
-        <p className="home-muted">Every journey leaves something behind. Clues you earn will be kept here, out of the fog.</p>
-      ) : (
-        <>
-          <p className="home-muted">Your departure left a few marks on the ticket. Keep them close; another passenger may need them.</p>
-          {state !== 'loaded' && <button className="home-text-button" type="button" disabled={state === 'loading'} onClick={openLedger}>{state === 'loading' ? 'Opening the locker…' : state === 'error' ? 'Retry loading clues' : 'Open recovered clues'} <span aria-hidden="true">↗</span></button>}
-          {state === 'error' && <p role="alert" className="home-error">The locker could not be opened. Check your connection and try again.</p>}
-          {state === 'loaded' && (reward && reward.items.length > 0 ? (
-            <dl className="home-clues">{reward.items.map((item, index) => <div key={`${item.label}-${index}`}><dt>{item.label}</dt><dd>{item.value}</dd></div>)}</dl>
-          ) : <p role="status" className="home-muted">No clue record was found for your departure. Ask an organizer to check your reward.</p>)}
-        </>
-      )}
-    </section>
-  );
-}
-
-/** The signed-in passenger hub: current objective, spoiler-safe route and earned evidence. */
+/** The signed-in passenger hub: current objective, map, ticket, hint balance and trailer replay. */
 export function HomePage() {
   const game = useGame();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -106,8 +65,10 @@ export function HomePage() {
       </section>
 
       <div className="home-content">
-        <JourneyMap journey={journey} refreshing={refreshing} onRefresh={refresh} />
         <div className="home-details">
+          <section className="home-map-card" aria-label="Journey map">
+            <JourneyMap journey={journey} refreshing={refreshing} onRefresh={refresh} />
+          </section>
           <section className="home-reservation" aria-labelledby="home-ticket-heading">
             <div className="home-ticket-top"><span>EXPRESS № 1225</span><span>{ticketEarned ? 'VERIFIED' : 'AWAITING COLLECTION'}</span></div>
             <p className="home-eyebrow">Your place on the Express</p>
@@ -120,14 +81,17 @@ export function HomePage() {
                 <Link to="/ticket" className="home-text-button">View your ticket <span aria-hidden="true">↗</span></Link>
               </>
             ) : <p className="home-ticket-reminder">A reservation is not a ticket. Follow your dispatch and find the envelope bearing your name.</p>}
-            <div className="home-ticket-perforation" aria-hidden="true" />
-            <div className="home-hint-balance"><div><span className="home-eyebrow">A little help along the way</span><p><strong>{remainingHints}</strong> of {MAX_TEAM_HINTS} hints remain</p></div><span className="home-hint-icon" aria-hidden="true">✦</span></div>
+          </section>
+          <section className="home-hints" aria-labelledby="home-hints-heading">
+            <p className="home-eyebrow">A little help along the way</p>
+            <h2 id="home-hints-heading">Hint balance</h2>
+            <p className="home-hint-balance"><strong>{remainingHints}</strong>{' '}<span>of {MAX_TEAM_HINTS} hints remain</span></p>
             <p className="home-ticket-reminder">Up to 3 per puzzle. Hints are recorded; the organizer will announce the time penalty.</p>
           </section>
-          <div className="home-evidence-column">
-            <RecoveredClues key={team.teamId} />
-            <section className="home-replay" aria-labelledby="home-story-heading"><div><p className="home-eyebrow">In case the night feels like a dream</p><h2 id="home-story-heading">Remember the beginning.</h2><p className="home-muted">The empty platform. The impossible arrival.<br />Some details deserve a second look.</p></div><Link to="/trailer" state={{ returnTo: '/home' }} className="home-replay-button" aria-label="Replay the opening trailer">▷</Link></section>
-          </div>
+          <section className="home-replay" aria-labelledby="home-story-heading">
+            <div><p className="home-eyebrow">The Boarding Call</p><h2 id="home-story-heading">Opening trailer</h2><p className="home-muted">Replay the start of your journey.</p></div>
+            <Link to="/trailer" state={{ returnTo: '/home' }} className="home-replay-button" aria-label="Replay the opening trailer">▷</Link>
+          </section>
         </div>
         <footer className="home-footer"><span>CHRISTMAS EXPRESS · PASSENGER {team.teamNumber.toString().padStart(2, '0')}</span><span>Keep your ticket. Trust your fellow travellers.</span><span>GTCI · CHRISTMAS SPECIAL</span></footer>
       </div>

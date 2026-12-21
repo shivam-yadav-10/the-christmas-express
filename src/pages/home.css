@@ -71,40 +71,31 @@
   .home-platform-sign strong { display: block; margin: 0.2rem 0; font-family: theme("fontFamily.display"); font-size: 3rem; line-height: 1; font-weight: 500; }
   .home-hero-caption { position: absolute; right: 5%; bottom: 2.5rem; font-family: theme("fontFamily.display"); font-size: 1.05rem; font-style: italic; color: #afb9aa; }
   .home-content { max-width: 100rem; margin: auto; padding: 3.5rem clamp(1.25rem, 4vw, 5rem) 1.5rem; }
-  .home-section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
-  .home-section-heading h2, .home-reservation h2, .home-replay h2 { margin-top: 0.5rem; font-family: theme("fontFamily.display"); font-size: clamp(1.9rem, 2.5vw, 2.7rem); line-height: 1.1; font-weight: 500; }
+  .home-reservation h2, .home-hints h2, .home-replay h2 { margin-top: 0.5rem; font-family: theme("fontFamily.display"); font-size: 1.6rem; line-height: 1.2; font-weight: 500; }
   .home-text-button { display: inline-flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 2.75rem; padding: 0.6rem 0.85rem; font-family: theme("fontFamily.board"); font-size: 0.65rem; letter-spacing: 0.03em; color: #edf6ff; background: #243b50; border: 0.0625rem solid #6987a1; border-radius: 0.4rem; transition: background 0.2s, border-color 0.2s; }
   .home-text-button:hover { background: #35526b; border-color: #b7d5f1; }
   .home-text-button:disabled { opacity: 0.5; cursor: wait; }
-  .home-details { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr); gap: 2rem; margin-top: 3rem; }
-  .home-reservation { position: relative; min-width: 0; padding: clamp(1.25rem, 2.5vw, 2.5rem); background: linear-gradient(125deg, #e4d7bc, #c5b18c); color: #26332e; border: 0.0625rem solid #e8dcc5; border-radius: 0.25rem; box-shadow: 0 1rem 3rem #0003; }
+  .home-details { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; align-items: stretch; }
+  .home-map-card { display: flex; min-width: 0; }
+  .home-map-card .journey-map-invitation { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 2rem; min-height: 18rem; padding: 1.5rem; border-radius: 0.25rem; }
+  .home-map-card .journey-map-invitation-title { font-family: theme("fontFamily.display"); font-size: 1.6rem; line-height: 1.2; font-weight: 500; }
+  .home-map-card .journey-map-invitation-title span { margin-left: 0.5rem; }
+  .home-reservation { position: relative; min-width: 0; padding: 1.5rem; background: linear-gradient(125deg, #e4d7bc, #c5b18c); color: #26332e; border: 0.0625rem solid #e8dcc5; border-radius: 0.25rem; box-shadow: 0 1rem 3rem #0003; }
   .home-ticket-top { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.4rem; padding-bottom: 1rem; margin-bottom: 1.5rem; font-family: theme("fontFamily.board"); font-size: 0.52rem; letter-spacing: 0.1em; border-bottom: 0.0625rem solid #4f573e40; }
   .home-reservation .home-eyebrow { color: #5a5d44; }
-  .home-reservation h2 { font-size: 2rem; }
   .home-ticket-name { margin-top: 1.5rem; font-family: theme("fontFamily.display"); font-size: 1.6rem; overflow-wrap: anywhere; }
-  .home-ticket-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.2rem; }
+  .home-ticket-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; margin-top: 1.2rem; }
   .home-ticket-fields dt { font-family: theme("fontFamily.board"); font-size: 0.52rem; letter-spacing: 0.12em; text-transform: uppercase; color: #5e604b; }
-  .home-ticket-fields dd { margin-top: 0.25rem; font-size: 0.85rem; font-weight: 600; }
+  .home-ticket-fields dd { margin-top: 0.25rem; font-size: 0.85rem; font-weight: 600; overflow-wrap: anywhere; }
   .home-ticket-reminder { margin-top: 0.8rem; font-size: 0.75rem; line-height: 1.7; color: #4a5140; }
   .home-reservation .home-text-button { margin-top: 0.7rem; color: #f5f8fc; background: #22394b; border-color: #334d62; }
-  .home-ticket-perforation { margin: 1.5rem -1rem; border-top: 0.0625rem dashed #69705b80; }
-  .home-hint-balance { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-  .home-hint-balance p { margin-top: 0.25rem; font-size: 0.8rem; }
-  .home-hint-balance strong { margin-right: 0.2rem; font-family: theme("fontFamily.display"); font-size: 2rem; font-weight: 500; }
-  .home-hint-icon { font-size: 1.6rem; color: #536247; }
-  .home-evidence-column { display: flex; min-width: 0; flex-direction: column; gap: 1.5rem; }
-  .home-ledger { flex: 1; padding: clamp(1.25rem, 2.5vw, 2.5rem); background: radial-gradient(ellipse at top right, #22383070, transparent), #0e1e21; border: 0.0625rem solid #697c5b4d; border-radius: 0.25rem; }
-  .home-ledger .home-section-heading > span { font-size: 2.4rem; color: #ab9c75; }
+  .home-hints, .home-replay { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; padding: 1.5rem; background: #0e1e21; border: 0.0625rem solid #697c5b4d; border-radius: 0.25rem; }
+  .home-hint-balance { display: flex; flex-direction: column; gap: 0.25rem; margin-top: 2rem; font-size: 0.8rem; color: #bac6bb; }
+  .home-hint-balance strong { font-family: theme("fontFamily.display"); font-size: 3rem; line-height: 1; font-weight: 500; color: #fff0cc; }
+  .home-hints .home-ticket-reminder { margin-top: 1.5rem; color: #bac6bb; }
   .home-muted { margin-top: 1.1rem; max-width: 36rem; font-size: 0.85rem; line-height: 1.9; color: var(--home-muted); }
-  .home-ledger .home-text-button { margin-top: 1rem; }
   .home-reservation .home-text-button:hover { background: #354f65; }
-  .home-clues { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem; }
-  .home-clues > div { padding: 0.8rem; border: 0.0625rem solid #667d604d; background: #afc0a608; }
-  .home-clues dt { font-family: theme("fontFamily.board"); font-size: 0.55rem; letter-spacing: 0.08em; color: #adbaaa; text-transform: uppercase; }
-  .home-clues dd { margin-top: 0.4rem; font-family: theme("fontFamily.display"); font-size: 1.5rem; color: #e4cda3; overflow-wrap: anywhere; }
-  .home-error { margin-top: 1rem; font-size: 0.8rem; color: #e8b3a5; }
-  .home-replay { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 1.5rem 0; }
-  .home-replay h2 { font-size: 1.7rem; }
+  .home-replay { justify-content: space-between; gap: 2rem; }
   .home-replay .home-muted { margin-top: 0.7rem; font-size: 0.75rem; }
   .home-replay-button { display: grid; flex-shrink: 0; width: 3.5rem; height: 3.5rem; place-items: center; padding-left: 0.15rem; font-size: 1.5rem; color: #f2f8ff; background: #243b50; border: 0.0625rem solid #6987a1; border-radius: 50%; transition: background 0.3s; }
   .home-replay-button:hover { background: #35526b; }
@@ -114,10 +105,13 @@
     .home-hero { min-height: 48rem; }
   }
 
+  @media (width < 80rem) {
+    .home-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
   @media (width <= 60rem) {
     .home-platform-sign { right: 4%; top: 2rem; transform: scale(0.85) rotate(2deg); transform-origin: top right; }
     .home-header { flex-wrap: wrap; }
-    .home-details { grid-template-columns: 1fr 1.15fr; gap: 1.5rem; }
     .home-hero { min-height: 42rem; }
     .home-hero-copy { max-width: 31rem; }
     .midnight-station { width: 100%; }
@@ -139,7 +133,6 @@
     .midnight-art-shade { background: linear-gradient(180deg, #081216 0%, rgb(8 18 22 / 98%) 31%, rgb(8 18 22 / 88%) 44%, rgb(8 18 22 / 12%) 63%, transparent 82%, #081216 100%); }
     .home-current { max-width: 18rem; }
     .home-content { padding-top: 2.5rem; }
-    .home-section-heading { align-items: start; flex-wrap: wrap; }
     .home-details { grid-template-columns: 1fr; }
     .home-footer { flex-direction: column; }
   }

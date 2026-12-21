@@ -167,6 +167,7 @@ describe('passenger home', () => {
     await homeHeading();
     await userEvent.click(screen.getByRole('button', { name: /unfold your journey/i }));
     await userEvent.click(screen.getByRole('link', { name: /Find Your Ticket/ }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     await settleRouteImports();
     expect(await screen.findByRole('heading', { name: 'Find Your Ticket' })).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -191,27 +192,25 @@ describe('passenger home', () => {
     expect(screen.queryByRole('button', { name: /open recovered clues/i })).not.toBeInTheDocument();
   });
 
-  it('loads earned clues only on demand and only once', async () => {
+  it('shows four separate passenger tools without a locker or reward reads', async () => {
     const api = showHome(4, { rewards: { origin: { step: 'origin', items: [{ label: 'Hidden word', value: 'BEGIN' }] } } });
     await homeHeading();
+    const map = screen.getByRole('region', { name: 'Journey map' });
+    const slip = screen.getByRole('region', { name: "The passenger's slip." });
+    const hints = screen.getByRole('region', { name: 'Hint balance' });
+    const trailer = screen.getByRole('region', { name: 'Opening trailer' });
+    expect(map.parentElement?.children).toHaveLength(4);
+    expect(slip.parentElement).toBe(map.parentElement);
+    expect(hints.parentElement).toBe(map.parentElement);
+    expect(trailer.parentElement).toBe(map.parentElement);
+    expect(within(hints).getByText('of 12 hints remain').parentElement).toHaveTextContent('8 of 12 hints remain');
+    expect(within(slip).queryByText('of 12 hints remain')).not.toBeInTheDocument();
+    expect(within(map).getByRole('button', { name: /unfold your journey/i })).toBeEnabled();
+    expect(within(trailer).getByRole('link', { name: 'Replay the opening trailer' })).toHaveAttribute('href', '/trailer');
+    expect(screen.queryByText('The evidence locker')).not.toBeInTheDocument();
+    expect(screen.queryByText('BEGIN')).not.toBeInTheDocument();
     expect(api.calls).not.toContain('reward:origin');
-    await userEvent.click(screen.getByRole('button', { name: /open recovered clues/i }));
-    expect(await screen.findByText('BEGIN')).toBeInTheDocument();
-    expect(api.calls.filter((call) => call === 'reward:origin')).toHaveLength(1);
     expect(screen.queryByRole('button', { name: /open recovered clues/i })).not.toBeInTheDocument();
-  });
-
-  it('surfaces clue load errors and supports retry', async () => {
-    const warning = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    try {
-      const api = showHome(4);
-      api.loadReward = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({ step: 'origin', items: [{ label: 'Symbol', value: 'Arch' }] });
-      await homeHeading();
-      await userEvent.click(screen.getByRole('button', { name: /open recovered clues/i }));
-      expect(await screen.findByRole('alert')).toHaveTextContent('could not be opened');
-      await userEvent.click(screen.getByRole('button', { name: /retry loading clues/i }));
-      expect(await screen.findByText('Arch')).toBeInTheDocument();
-    } finally { warning.mockRestore(); }
   });
 
   it('returns from trailer replay to the hub without changing progress', async () => {
@@ -228,6 +227,7 @@ describe('passenger home', () => {
     showHome(3);
     await homeHeading();
     await userEvent.click(screen.getByRole('link', { name: /continue journey/i }));
+    await settleRouteImports();
     expect(await screen.findByRole('heading', { name: 'The Five Departures' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Journey home/ })).toHaveAttribute('href', '/home');
     expect(screen.queryByRole('link', { name: 'Express 1225 home' })).not.toBeInTheDocument();
