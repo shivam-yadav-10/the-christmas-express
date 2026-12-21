@@ -185,18 +185,79 @@ describe('passenger home', () => {
   });
 
   it('reveals ticket details only after physical check-in', async () => {
-    showHome(2);
+    const api = showHome(2);
     await homeHeading();
+    expect(screen.queryByText('1225-0001')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /unfold your ticket/i }));
+    expect(screen.getByRole('dialog', { name: "The passenger's slip." })).toHaveAttribute('data-reduced-motion', 'true');
     expect(screen.getByText('1225-0001')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'View your ticket' })).toHaveAttribute('href', '/ticket');
     expect(screen.queryByRole('button', { name: /open recovered clues/i })).not.toBeInTheDocument();
+    expect(api.calls).toEqual(['restore', 'loadSnapshot']);
+  });
+
+  it('keeps an uncollected ticket private inside the slip', async () => {
+    const api = showHome();
+    await homeHeading();
+    await userEvent.click(screen.getByRole('button', { name: /unfold your ticket/i }));
+    const slip = screen.getByRole('dialog');
+    expect(within(slip).getByText('AWAITING COLLECTION')).toBeInTheDocument();
+    expect(within(slip).getByText(/A reservation is not a ticket/)).toBeInTheDocument();
+    expect(screen.queryByText('1225-0001')).not.toBeInTheDocument();
+    expect(within(slip).queryByRole('link')).not.toBeInTheDocument();
+    expect(api.calls).toEqual(['restore', 'loadSnapshot']);
+  });
+
+  it('folds the slip with its button, Escape or outside click and restores focus and scrolling', async () => {
+    const api = showHome(2);
+    await homeHeading();
+    const trigger = screen.getByRole('button', { name: /unfold your ticket/i });
+    for (const method of ['button', 'escape', 'outside']) {
+      await userEvent.click(trigger);
+      const slip = screen.getByRole('dialog');
+      expect(document.body.style.overflow).toBe('hidden');
+      expect(trigger).toHaveAttribute('aria-expanded', 'true');
+      fireEvent.click(screen.getByText('1225-0001'));
+      expect(slip).toHaveAttribute('data-closing', 'false');
+      if (method === 'button') await userEvent.click(screen.getByRole('button', { name: /fold ticket/i }));
+      else if (method === 'escape') {
+        const cancel = new Event('cancel', { cancelable: true });
+        fireEvent(slip, cancel);
+        expect(cancel.defaultPrevented).toBe(true);
+      } else fireEvent.click(slip);
+      expect(slip).toHaveAttribute('data-closing', 'true');
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      expect(trigger).toHaveFocus();
+      expect(trigger).toHaveAttribute('aria-expanded', 'false');
+      expect(document.body.style.overflow).toBe('');
+    }
+    expect(api.calls).toEqual(['restore', 'loadSnapshot']);
+    expect(api.teams.get('team-a')?.solved).toEqual(['prologue', 'envelope']);
+  });
+
+  it('keeps the ticket mounted until its full-motion folding animation finishes', async () => {
+    const team = makeTeam({ solved: ['prologue', 'envelope'] });
+    const api = createFakeApi({ keys: { DEMO: team }, signedInAs: team.teamId });
+    renderWithProviders(<AppRoutes />, { route: '/home', motion: 'full', api, session: createMemorySession(team.teamId) });
+    await homeHeading();
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole('button', { name: /unfold your ticket/i }));
+    const slip = screen.getByRole('dialog');
+    expect(slip).toHaveAttribute('data-reduced-motion', 'false');
+    fireEvent.click(screen.getByRole('button', { name: /fold ticket/i }));
+    act(() => vi.advanceTimersByTime(479));
+    expect(slip).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(document.body.style.overflow).toBe('');
+    vi.useRealTimers();
   });
 
   it('shows four separate passenger tools without a locker or reward reads', async () => {
     const api = showHome(4, { rewards: { origin: { step: 'origin', items: [{ label: 'Hidden word', value: 'BEGIN' }] } } });
     await homeHeading();
     const map = screen.getByRole('region', { name: 'Journey map' });
-    const slip = screen.getByRole('region', { name: "The passenger's slip." });
+    const slip = screen.getByRole('region', { name: 'Passenger slip' });
     const hints = screen.getByRole('region', { name: 'Hint balance' });
     const trailer = screen.getByRole('region', { name: 'Opening trailer' });
     expect(map.parentElement?.children).toHaveLength(4);
@@ -205,6 +266,10 @@ describe('passenger home', () => {
     expect(trailer.parentElement).toBe(map.parentElement);
     expect(within(hints).getByText('of 12 hints remain').parentElement).toHaveTextContent('8 of 12 hints remain');
     expect(within(slip).queryByText('of 12 hints remain')).not.toBeInTheDocument();
+    expect(within(slip).getByRole('button', { name: /unfold your ticket/i })).toBeEnabled();
+    expect(within(slip).queryByText('1225-0001')).not.toBeInTheDocument();
+    expect(within(hints).queryByRole('button')).not.toBeInTheDocument();
+    expect(within(hints).queryByRole('link')).not.toBeInTheDocument();
     expect(within(map).getByRole('button', { name: /unfold your journey/i })).toBeEnabled();
     expect(within(trailer).getByRole('link', { name: 'Replay the opening trailer' })).toHaveAttribute('href', '/trailer');
     expect(screen.queryByText('The evidence locker')).not.toBeInTheDocument();

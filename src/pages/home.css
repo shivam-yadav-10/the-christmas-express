@@ -71,16 +71,23 @@
   .home-platform-sign strong { display: block; margin: 0.2rem 0; font-family: theme("fontFamily.display"); font-size: 3rem; line-height: 1; font-weight: 500; }
   .home-hero-caption { position: absolute; right: 5%; bottom: 2.5rem; font-family: theme("fontFamily.display"); font-size: 1.05rem; font-style: italic; color: #afb9aa; }
   .home-content { max-width: 100rem; margin: auto; padding: 3.5rem clamp(1.25rem, 4vw, 5rem) 1.5rem; }
-  .home-reservation h2, .home-hints h2, .home-replay h2 { margin-top: 0.5rem; font-family: theme("fontFamily.display"); font-size: 1.6rem; line-height: 1.2; font-weight: 500; }
+  .home-reservation h2 { margin-top: 0.5rem; font-family: theme("fontFamily.display"); font-size: clamp(2rem, 4vw, 3rem); line-height: 1.2; font-weight: 500; }
   .home-text-button { display: inline-flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 2.75rem; padding: 0.6rem 0.85rem; font-family: theme("fontFamily.board"); font-size: 0.65rem; letter-spacing: 0.03em; color: #edf6ff; background: #243b50; border: 0.0625rem solid #6987a1; border-radius: 0.4rem; transition: background 0.2s, border-color 0.2s; }
   .home-text-button:hover { background: #35526b; border-color: #b7d5f1; }
   .home-text-button:disabled { opacity: 0.5; cursor: wait; }
   .home-details { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; align-items: stretch; }
-  .home-map-card { display: flex; min-width: 0; }
-  .home-map-card .journey-map-invitation { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 2rem; min-height: 18rem; padding: 1.5rem; border-radius: 0.25rem; }
-  .home-map-card .journey-map-invitation-title { font-family: theme("fontFamily.display"); font-size: 1.6rem; line-height: 1.2; font-weight: 500; }
-  .home-map-card .journey-map-invitation-title span { margin-left: 0.5rem; }
-  .home-reservation { position: relative; min-width: 0; padding: 1.5rem; background: linear-gradient(125deg, #e4d7bc, #c5b18c); color: #26332e; border: 0.0625rem solid #e8dcc5; border-radius: 0.25rem; box-shadow: 0 1rem 3rem #0003; }
+  .home-map-card, .home-slip-card, .home-replay { display: flex; min-width: 0; }
+  .home-map-card .journey-map-invitation, .home-slip-invitation, .home-trailer-invitation, .home-hints { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 6.5rem; padding: 1rem; text-align: left; color: #fff0cc; background: #0e1e21; border: 0.0625rem solid #bba47570; border-radius: 0.4rem; }
+  .home-map-card .journey-map-invitation, .home-slip-invitation, .home-trailer-invitation { transition: transform 0.2s, border-color 0.2s, background-color 0.2s; }
+  .home-map-card .journey-map-invitation:hover, .home-slip-invitation:hover, .home-trailer-invitation:hover { transform: translateY(-0.125rem); border-color: #e7c68e; background: #182b2b; box-shadow: none; }
+  .home-slip-invitation:active, .home-trailer-invitation:active { transform: translateY(0); }
+  .home-tool-title, .home-map-card .journey-map-invitation-title { display: block; font-family: theme("fontFamily.display"); font-size: 1.125rem; line-height: 1.3; font-weight: 500; }
+  .home-tool-title > span, .home-map-card .journey-map-invitation-title span { margin-left: 0.25rem; }
+  .home-slip-invitation > span:last-child, .home-trailer-invitation > span:last-child, .home-map-card .journey-map-invitation > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+  .home-slip-invitation small, .home-trailer-invitation small, .home-map-card .journey-map-invitation small { display: block; margin-top: 0.4rem; font-size: 0.75rem; line-height: 1.5; color: #b6c3b9; }
+  .home-map-card .journey-map-miniature { width: 2.5rem; height: 2.25rem; }
+  .home-slip-miniature { display: grid; flex-shrink: 0; place-items: center; width: 2.5rem; height: 2.25rem; border: 0.0625rem solid #d5bd8c; border-right-style: dashed; border-radius: 0.2rem; font-family: theme("fontFamily.board"); font-size: 0.65rem; color: #27372f; background: #e4d7bc; transform: rotate(-8deg); }
+  .home-reservation { position: relative; width: 100%; max-width: 56rem; margin: auto; min-width: 0; padding: clamp(1.5rem, 5vw, 4rem); overflow: hidden; background: linear-gradient(90deg, transparent 49.8%, #4f573e30 50%, transparent 50.2%), linear-gradient(125deg, #e4d7bc, #c5b18c); color: #26332e; border: 0.1875rem double #e8dcc5; border-radius: 0.25rem; box-shadow: 0 1rem 3rem #0003; }
   .home-ticket-top { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.4rem; padding-bottom: 1rem; margin-bottom: 1.5rem; font-family: theme("fontFamily.board"); font-size: 0.52rem; letter-spacing: 0.1em; border-bottom: 0.0625rem solid #4f573e40; }
   .home-reservation .home-eyebrow { color: #5a5d44; }
   .home-ticket-name { margin-top: 1.5rem; font-family: theme("fontFamily.display"); font-size: 1.6rem; overflow-wrap: anywhere; }
@@ -89,16 +96,31 @@
   .home-ticket-fields dd { margin-top: 0.25rem; font-size: 0.85rem; font-weight: 600; overflow-wrap: anywhere; }
   .home-ticket-reminder { margin-top: 0.8rem; font-size: 0.75rem; line-height: 1.7; color: #4a5140; }
   .home-reservation .home-text-button { margin-top: 0.7rem; color: #f5f8fc; background: #22394b; border-color: #334d62; }
-  .home-hints, .home-replay { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; padding: 1.5rem; background: #0e1e21; border: 0.0625rem solid #697c5b4d; border-radius: 0.25rem; }
-  .home-hint-balance { display: flex; flex-direction: column; gap: 0.25rem; margin-top: 2rem; font-size: 0.8rem; color: #bac6bb; }
-  .home-hint-balance strong { font-family: theme("fontFamily.display"); font-size: 3rem; line-height: 1; font-weight: 500; color: #fff0cc; }
-  .home-hints .home-ticket-reminder { margin-top: 1.5rem; color: #bac6bb; }
-  .home-muted { margin-top: 1.1rem; max-width: 36rem; font-size: 0.85rem; line-height: 1.9; color: var(--home-muted); }
+  .home-hints { min-width: 0; }
+  .home-hint-balance { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem; font-size: 0.75rem; color: #bac6bb; }
+  .home-hint-balance strong { font-family: theme("fontFamily.display"); font-size: 1.5rem; line-height: 1; font-weight: 500; color: #fff0cc; font-variant-numeric: tabular-nums; }
+  .home-hint-note { margin-top: 0.4rem; font-size: 0.65rem; line-height: 1.5; color: #bac6bb; }
   .home-reservation .home-text-button:hover { background: #354f65; }
-  .home-replay { justify-content: space-between; gap: 2rem; }
-  .home-replay .home-muted { margin-top: 0.7rem; font-size: 0.75rem; }
-  .home-replay-button { display: grid; flex-shrink: 0; width: 3.5rem; height: 3.5rem; place-items: center; padding-left: 0.15rem; font-size: 1.5rem; color: #f2f8ff; background: #243b50; border: 0.0625rem solid #6987a1; border-radius: 50%; transition: background 0.3s; }
-  .home-replay-button:hover { background: #35526b; }
+  .home-replay-button { display: grid; flex-shrink: 0; width: 2.5rem; height: 2.5rem; place-items: center; padding-left: 0.15rem; font-size: 1.25rem; color: #f2f8ff; background: #243b50; border: 0.0625rem solid #6987a1; border-radius: 50%; }
+  .home-slip-dialog { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: clamp(1rem, 4vw, 3rem); overflow: auto; color: #eee8db; background: #02080bf2; perspective: 100rem; }
+  .home-slip-dialog[open] { display: flex; }
+  .home-slip-dialog::backdrop { background: #02080be6; }
+  .home-slip-dialog :where(button, a):focus-visible { outline: 0.125rem solid #243b50; outline-offset: 0.25rem; }
+  .home-slip-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+  .home-reservation .home-slip-controls .home-text-button { margin-top: 0; }
+  .home-slip-dialog .home-reservation { flex-shrink: 0; animation: home-slip-unfold 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .home-slip-dialog[data-closing="true"] .home-reservation { animation: home-slip-unfold 0.48s ease-in reverse both; }
+  .home-slip-dialog .home-reservation::before, .home-slip-dialog .home-reservation::after { position: absolute; z-index: 2; inset-block: 0; width: 50%; pointer-events: none; background: #cbb792; content: ""; animation: home-slip-leaf 0.75s ease-out both; }
+  .home-slip-dialog .home-reservation::before { left: 0; transform-origin: right center; }
+  .home-slip-dialog .home-reservation::after { right: 0; transform-origin: left center; }
+  .home-slip-dialog[data-closing="true"] .home-reservation::before, .home-slip-dialog[data-closing="true"] .home-reservation::after { animation: home-slip-leaf 0.48s ease-in reverse both; }
+  .home-slip-dialog[data-reduced-motion="true"] .home-reservation { animation: home-slip-fade 0.14s ease-out both; }
+  .home-slip-dialog[data-reduced-motion="true"][data-closing="true"] .home-reservation { animation: home-slip-fade 0.14s ease-in reverse both; }
+  .home-slip-dialog[data-reduced-motion="true"] .home-reservation::before, .home-slip-dialog[data-reduced-motion="true"] .home-reservation::after { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .home-map-card .journey-map-invitation:hover, .home-slip-invitation:hover, .home-trailer-invitation:hover { transform: none; }
+  }
   .home-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1.5rem; padding-bottom: 4rem; border-top: 0.0625rem solid #c3bb971c; font-family: theme("fontFamily.board"); font-size: 0.5rem; line-height: 1.8; letter-spacing: 0.1em; color: #8c9d91; }
 
   @media (width >= 110rem) {
@@ -155,5 +177,21 @@
   @keyframes home-emerge {
     from { opacity: 0; transform: translateY(0.75rem); }
     to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes home-slip-unfold {
+    0% { opacity: 0; transform: rotateX(12deg) scaleX(0.25); }
+    35% { opacity: 1; transform: rotateX(6deg) scaleX(0.3); }
+    100% { opacity: 1; transform: rotateX(0) scaleX(1); }
+  }
+
+  @keyframes home-slip-leaf {
+    0%, 30% { opacity: 1; transform: rotateY(0); }
+    100% { opacity: 0; transform: rotateY(85deg); }
+  }
+
+  @keyframes home-slip-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 }
