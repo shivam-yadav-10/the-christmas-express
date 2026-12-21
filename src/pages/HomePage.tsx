@@ -105,22 +105,18 @@ export function HomePage() {
         <div className="home-hero-copy">
           {journey.arrived ? (
             <>
-              <p className="home-eyebrow"><span className="home-live-dot" /> Express 1225 · Arrived at GTCI</p>
-              <h1 id="home-heading" ref={heading} tabIndex={-1}>The line is clear.<br /><em>Your story ends happily.</em></h1>
-              <p className="home-welcome">Thank you for riding, <strong>{team.teamName}</strong>.<br />The Guard&apos;s lantern burns green, and every passenger made it home for Christmas.</p>
+              <h1 id="home-heading" ref={heading} tabIndex={-1}>Your story ends happily.</h1>
+              <p className="home-welcome">Thank you for riding, <strong>{team.teamName}</strong>.</p>
             </>
           ) : (
             <>
-              <p className="home-eyebrow"><span className="home-live-dot" /> A reservation beyond the ordinary</p>
-              <h1 id="home-heading" ref={heading} tabIndex={-1}>The night is young.<br /><em>Your story isn&apos;t over.</em></h1>
-              <p className="home-welcome">Welcome aboard, <strong>{team.teamName}</strong>.<br />The Express remembers how far you&apos;ve come.</p>
+              <h1 id="home-heading" ref={heading} tabIndex={-1}>Your story{' '}<br /><span className="home-title-ending">isn&apos;t over.</span></h1>
+              <p className="home-welcome">Welcome aboard, <strong>{team.teamName}</strong>.</p>
             </>
           )}
-          <Link className="home-continue" to={journey.continuePath}>{journey.arrived ? 'See your arrival' : journey.waiting ? 'View departure status' : 'Continue journey'} <span aria-hidden="true">⟶</span></Link>
-          <div className="home-current"><span>{journey.arrived ? 'JOURNEY COMPLETE' : journey.waiting ? 'AWAITING CLEARANCE' : 'YOUR NEXT CHAPTER'}</span><p>{journey.current.title}</p></div>
+          <Link className="home-continue" to={journey.continuePath}>{journey.arrived ? 'See your arrival' : journey.waiting ? `Check departure for ${journey.current.title}` : `Continue to ${journey.current.title}`} <span aria-hidden="true">⟶</span></Link>
         </div>
-        <div className="home-platform-sign" aria-hidden="true"><span>THE MIDNIGHT SERVICE</span><strong>1225</strong>        <small>{journey.arrived ? 'ARRIVED · GTCI' : 'DESTINATION · UNKNOWN'}</small></div>
-                <p className="home-hero-caption" aria-hidden="true">{journey.arrived ? 'Sixty-two years late, and right on time.' : 'Some journeys find their passengers.'}</p>
+        <div className="home-platform-sign" aria-hidden="true"><span>MIDNIGHT SERVICE</span><strong>1225</strong></div>
       </section>
 
       <div className="home-content">

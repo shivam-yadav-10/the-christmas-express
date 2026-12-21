@@ -177,7 +177,7 @@ describe('signed in', () => {
   it('sends a returning team who opens the login page to its passenger hub', async () => {
     const { api, session } = signedIn(1);
     renderWithProviders(<AppRoutes />, { route: '/login', motion: 'reduce', api, session });
-    expect(await screen.findByRole('heading', { level: 1, name: /the night is young/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /your story isn't over/i })).toBeInTheDocument();
   });
 
   it('forgets the team on this device when it signs out, and the guard closes behind it', async () => {
@@ -186,7 +186,7 @@ describe('signed in', () => {
     await heading('The Five Departures');
     expect(session.get()).toBe('team-a');
     await userEvent.click(screen.getByRole('link', { name: 'Journey home' }));
-    await screen.findByRole('heading', { level: 1, name: /the night is young/i });
+    await screen.findByRole('heading', { level: 1, name: /your story isn't over/i });
     await userEvent.click(screen.getByRole('button', { name: 'Deboard Train' }));
     expect(session.get()).toBeNull();
     expect(await heading('Reserve your seat')).toBeInTheDocument();

@@ -9,10 +9,11 @@ interface JukeboxProps {
    * `dock` always shows the compact dock (used on game screens).
    */
   variant?: 'auto' | 'dock';
+  placement?: 'corner' | 'inline';
 }
 
-/** The interactive jukebox, fixed to the bottom-left corner of the screen. */
-export function Jukebox({ variant = 'auto' }: JukeboxProps) {
+/** The persistent jukebox, floating on puzzle screens or in the Home footer. */
+export function Jukebox({ variant = 'auto', placement = 'corner' }: JukeboxProps) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -37,7 +38,7 @@ export function Jukebox({ variant = 'auto' }: JukeboxProps) {
   const auto = variant === 'auto';
 
   return (
-    <div ref={rootRef} className="fixed bottom-4 left-4 z-30" data-testid="jukebox">
+    <div ref={rootRef} className={placement === 'inline' ? 'relative z-30 w-fit' : 'fixed bottom-4 left-4 z-30'} data-testid="jukebox">
       {auto && (
         <div className="hidden lg:block">
           <JukeboxCabinet open={open} controls={panelId} onToggle={toggle} />

@@ -22,7 +22,7 @@ function showHome(count = 1, options: FakeApiOptions = {}, shared?: SharedState)
   return api;
 }
 
-const homeHeading = () => screen.findByRole('heading', { level: 1, name: /the night is young/i });
+const homeHeading = () => screen.findByRole('heading', { level: 1, name: /your story isn't over/i });
 
 describe('spoiler-safe journey model', () => {
   it('keeps new teams in the opening and returning teams at home', () => {
@@ -102,7 +102,7 @@ describe('passenger home', () => {
 
   it('tells a finished team that the story has ended happily, under a clear sky', async () => {
     showHome(STEP_ORDER.length);
-    expect(await screen.findByRole('heading', { level: 1, name: /the line is clear/i })).toHaveTextContent('Your story ends happily.');
+    expect(await screen.findByRole('heading', { level: 1, name: /your story ends happily/i })).toHaveTextContent('Your story ends happily.');
     expect(document.querySelector('.midnight-art')).toHaveAttribute('data-weather', 'clear');
     expect(screen.getByRole('link', { name: /see your arrival/i })).toBeInTheDocument();
   });
@@ -117,7 +117,9 @@ describe('passenger home', () => {
     expect(await homeHeading()).toHaveFocus();
     expect(screen.getAllByText('Demo Express One')).toHaveLength(2);
     expect(screen.getByText('of 12 hints remain').parentElement).toHaveTextContent('8 of 12 hints remain');
-    expect(screen.getByRole('link', { name: /continue journey/i })).toHaveAttribute('href', '/envelope');
+    expect(screen.getByRole('link', { name: 'Continue to Find Your Ticket' })).toHaveAttribute('href', '/envelope');
+    expect(screen.queryByText('YOUR NEXT CHAPTER')).not.toBeInTheDocument();
+    expect(screen.queryByText(/The Express remembers how far/)).not.toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: /unfold your journey/i }));
     expect(screen.getByRole('dialog', { name: 'The midnight railway.' })).toBeInTheDocument();
@@ -128,6 +130,15 @@ describe('passenger home', () => {
     expect(within(route).getAllByRole('link')).toHaveLength(2);
     expect(screen.queryByText('1225-0001')).not.toBeInTheDocument();
     expect(api.calls).toEqual(['restore', 'loadSnapshot']);
+  });
+
+  it('names a held chapter in the action without allowing the team to bypass waiting', async () => {
+    showHome(1, { config: { ...openConfig(), held: ['prologue'] } });
+    await homeHeading();
+    expect(screen.getByRole('link', { name: 'Check departure for Find Your Ticket' })).toHaveAttribute('href', '/waiting');
+    await userEvent.click(screen.getByRole('link', { name: 'Check departure for Find Your Ticket' }));
+    await settleRouteImports();
+    expect(await screen.findByRole('heading', { name: 'The organisers are holding this stop' })).toBeInTheDocument();
   });
 
   it('folds the map without changing progress or reads and restores scrolling and focus', async () => {
@@ -165,10 +176,15 @@ describe('passenger home', () => {
   it('continues from the current station on the unfolded map', async () => {
     showHome();
     await homeHeading();
-    await userEvent.click(screen.getByRole('button', { name: /unfold your journey/i }));
-    await userEvent.click(screen.getByRole('link', { name: /Find Your Ticket/ }));
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    await settleRouteImports();
+    vi.useFakeTimers();
+    try {
+      fireEvent.click(screen.getByRole('button', { name: /unfold your journey/i }));
+      fireEvent.click(within(screen.getByRole('dialog')).getByRole('link', { name: /Find Your Ticket/ }));
+      act(() => vi.advanceTimersByTime(140));
+      await settleRouteImports();
+    } finally {
+      vi.useRealTimers();
+    }
     expect(await screen.findByRole('heading', { name: 'Find Your Ticket' })).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(document.body.style.overflow).toBe('');
@@ -177,7 +193,7 @@ describe('passenger home', () => {
   it('continues to the real next objective without changing progress', async () => {
     const api = showHome();
     await homeHeading();
-    await userEvent.click(screen.getByRole('link', { name: /continue journey/i }));
+    await userEvent.click(screen.getByRole('link', { name: 'Continue to Find Your Ticket' }));
     expect(await screen.findByRole('heading', { name: 'Find Your Ticket' })).toBeInTheDocument();
     expect(api.teams.get('team-a')?.solved).toEqual(['prologue']);
     await userEvent.click(screen.getByRole('link', { name: 'Journey home' }));
@@ -291,7 +307,7 @@ describe('passenger home', () => {
   it('provides a home link in puzzle chrome', async () => {
     showHome(3);
     await homeHeading();
-    await userEvent.click(screen.getByRole('link', { name: /continue journey/i }));
+    await userEvent.click(screen.getByRole('link', { name: 'Continue to The Five Departures' }));
     await settleRouteImports();
     expect(await screen.findByRole('heading', { name: 'The Five Departures' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Journey home/ })).toHaveAttribute('href', '/home');

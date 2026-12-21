@@ -124,7 +124,7 @@ describe('the Prologue decode puzzle', () => {
     expect(screen.queryByRole('button', { name: /use this word on the slip/i })).not.toBeInTheDocument();
     expect(api.teams.get('team-a')?.solved).toEqual([]);
     await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
-    expect(await screen.findByRole('heading', { name: /the night is young/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /your story isn't over/i })).toBeInTheDocument();
   });
 
   it('retains individual edits when selecting letters and wraps around the alphabet', async () => {

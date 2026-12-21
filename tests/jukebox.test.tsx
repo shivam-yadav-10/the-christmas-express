@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { Link } from 'react-router-dom';
 import { PLAYLIST } from '../src/audio/playlist';
 import { Jukebox } from '../src/components/jukebox/Jukebox';
+import { PersistentJukebox } from '../src/components/jukebox/PersistentJukebox';
 import { SETTINGS_STORAGE_KEY } from '../src/settings/settingsContext';
 import { renderWithProviders } from './render';
 import { useJukebox } from '../src/audio/JukeboxProvider';
@@ -26,6 +28,22 @@ describe('playlist', () => {
 });
 
 describe('Jukebox', () => {
+  it('keeps the same dock, open selector and song when moving between Home and puzzle screens', async () => {
+    renderWithProviders(<><Link to="/home">Go home</Link><Link to="/ticket">Go puzzle</Link><PersistentJukebox /></>, { route: '/ticket' });
+    const dock = screen.getByTestId('jukebox');
+    await userEvent.click(screen.getByRole('button', { name: 'Open the jukebox' }));
+    await userEvent.click(screen.getByRole('button', { name: /Carol of the Bells/ }));
+    const tracks = screen.getByRole('list', { name: 'Tracks' });
+    fireEvent.click(screen.getByRole('link', { name: 'Go home' }));
+    expect(screen.getByTestId('jukebox')).toBe(dock);
+    expect(screen.getByRole('list', { name: 'Tracks' })).toBe(tracks);
+    expect(screen.getByText('07 / 20')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('link', { name: 'Go puzzle' }));
+    expect(screen.getByTestId('jukebox')).toBe(dock);
+    expect(screen.getByRole('list', { name: 'Tracks' })).toBe(tracks);
+    expect(screen.getByText('07 / 20')).toBeInTheDocument();
+  });
+
   it('shows an explicit warning when saved playback is invalid', async () => {
     sessionStorage.setItem(JUKEBOX_SESSION_KEY, '{');
     const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
