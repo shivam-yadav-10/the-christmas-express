@@ -12,13 +12,12 @@ import { nextPathFor } from '../game/gating';
 
 function RouteSlip({ fragment, used, complete, onAdd }: { fragment: RouteFragment; used: boolean; complete: boolean; onAdd: (fragment: RouteFragment) => void }) {
   return <li>
-    <button className="manifest-slip" type="button" disabled={used || complete} onClick={() => onAdd(fragment)}
+    <button className="manifest-slip" type="button" disabled={used || complete} data-filed={used} onClick={() => onAdd(fragment)}
       aria-label={`Add slip: ${fragment.departureStation} at ${fragment.departureTime} to ${fragment.arrivalStation} at ${fragment.arrivalTime}, ${fragment.direction}bound`}>
-      <span className="manifest-slip-top"><span>Route record</span><span>{used ? 'Filed' : 'Unfiled'}</span></span>
       <span className="manifest-slip-row"><span>{fragment.departureStation}</span><strong>{fragment.departureTime}</strong></span>
       <span className="manifest-slip-connector" aria-hidden="true">↓</span>
       <span className="manifest-slip-row"><span>{fragment.arrivalStation}</span><strong>{fragment.arrivalTime}</strong></span>
-      <span className="manifest-slip-bottom"><span>Routing archive</span><span>{fragment.direction}bound</span></span>
+      <span className="manifest-slip-bottom"><span>{fragment.direction}bound</span>{used && <span>Filed</span>}</span>
     </button>
   </li>;
 }
@@ -157,7 +156,6 @@ export function RouteManifestPage() {
     </header>
     <div ref={columnsRef} className="manifest-columns" aria-hidden={stage !== 'ready'}>
       <section className="manifest-panel manifest-records" aria-labelledby="manifest-records-heading">
-        <div className="manifest-panel-heading"><span>01 / Recovered documents</span><span>Archive 1225</span></div>
         <h2 id="manifest-records-heading">Loose records</h2>
         <p className="manifest-caption">Eight slips. One incomplete file.</p>
         <div className="manifest-board" data-tampering={tampering}>
@@ -169,13 +167,12 @@ export function RouteManifestPage() {
         <p className="manifest-feedback" role="status">{message}</p>
       </section>
       <section className="manifest-panel manifest-assembly" aria-label="Assembled route">
-        <div className="manifest-panel-heading"><span>02 / Route file</span><span>Control copy</span></div>
-        <div className="manifest-assembly-title"><div><h2>Journey record</h2><p className="manifest-caption">Route entries</p></div><span className="manifest-count">{route.length} / {ROUTE_FRAGMENTS.length}</span></div>
+        <div className="manifest-assembly-title"><h2>Journey record</h2><span className="manifest-count">{route.length} / {ROUTE_FRAGMENTS.length}</span></div>
         {route.length === 0 ? <div className="manifest-empty"><span aria-hidden="true">1225</span><p>The file is empty.</p></div>
           : <ol className="manifest-route-list">
             {route.map((fragment, index) => <li key={fragment.id} className="manifest-route-entry">
               <span className="manifest-entry-number">{String(index + 1).padStart(2, '0')}</span>
-              <span className="manifest-entry-detail"><span>Route record / {fragment.direction}bound</span><strong>{fragment.departureStation} <small>{fragment.departureTime}</small></strong><strong>{fragment.arrivalStation} <small>{fragment.arrivalTime}</small></strong></span>
+              <span className="manifest-entry-detail"><span>{fragment.direction}bound</span><strong>{fragment.departureStation} <small>{fragment.departureTime}</small></strong><strong>{fragment.arrivalStation} <small>{fragment.arrivalTime}</small></strong></span>
               <span className="manifest-stamp" aria-label={`Stamp ${fragment.stamp}`}>{fragment.stamp}</span>
             </li>)}
           </ol>}
@@ -183,24 +180,23 @@ export function RouteManifestPage() {
         {complete && <p className="manifest-filed" role="status">Record complete. Awaiting your report.</p>}
       </section>
       <aside className="manifest-panel manifest-dispatch passenger-lights" aria-label="Passenger instructions">
-        <div className="manifest-panel-heading"><span>03 / Passenger instructions</span><span>No. 1225</span></div>
-        <p className="manifest-eyebrow">System notice</p>
-        <h2>Something is<br />out of place.</h2>
-        <p className="manifest-instruction">The display has gone dark. The train continues, but the destination is missing from the record.</p>
-        <div className="manifest-display" aria-label="Destination display">
-          <div><span>Destination</span><strong>UNAVAILABLE</strong></div>
-          <div><span>Route efficiency</span><strong>31%</strong></div>
-          <div><span>Distance</span><strong>EXCESSIVE</strong></div>
-          <div><span>System</span><strong>IRREGULAR ROUTING</strong></div>
-        </div>
-        <p className="manifest-report-title">Passenger report</p>
-        <p className="manifest-instruction">What happened to the route?</p>
-        <AnswerForm step="vanishing" label="Route status extraction" placeholder="Enter your answer"
+        <h2>Passenger report</h2>
+        <p className="manifest-instruction">The train continues, but the destination is missing from the record.</p>
+        <dl className="manifest-display" aria-label="Destination display">
+          <div><dt>Destination</dt><dd>UNAVAILABLE</dd></div>
+          <div><dt>Route efficiency</dt><dd>31%</dd></div>
+          <div><dt>Distance</dt><dd>EXCESSIVE</dd></div>
+          <div><dt>System</dt><dd>IRREGULAR ROUTING</dd></div>
+        </dl>
+        <AnswerForm step="vanishing" label="What happened to the route?" placeholder="Enter your answer"
           onSolved={() => setLeaving(true)}
           lockedMessage={complete ? undefined : 'The route file is incomplete.'}
           rejectedMessage="That report was not accepted. Examine the records and try again."
           className="manifest-answer-form">
-          <HintSection step="vanishing" className="manifest-hints" />
+          <details className="manifest-hints-disclosure" open={Boolean(game.team?.hints.byStep.vanishing)}>
+            <summary>Need a hint?</summary>
+            <HintSection step="vanishing" className="manifest-hints" />
+          </details>
         </AnswerForm>
       </aside>
     </div>

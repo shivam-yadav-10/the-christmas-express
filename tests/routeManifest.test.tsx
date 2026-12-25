@@ -35,8 +35,8 @@ describe('Puzzle 3 route manifest', () => {
       for (const fragment of [...ROUTE_FRAGMENTS].sort((a, b) => a.id.localeCompare(b.id))) {
         fireEvent.click(screen.getByRole('button', { name: `Add slip: ${fragment.departureStation} at ${fragment.departureTime} to ${fragment.arrivalStation} at ${fragment.arrivalTime}, ${fragment.direction}bound` }));
       }
-      fireEvent.change(screen.getByLabelText('Route status extraction'), { target: { value: 'diverted' } });
-      await act(async () => { fireEvent.submit(screen.getByLabelText('Route status extraction').closest('form')!); });
+      fireEvent.change(screen.getByLabelText('What happened to the route?'), { target: { value: 'diverted' } });
+      await act(async () => { fireEvent.submit(screen.getByLabelText('What happened to the route?').closest('form')!); });
       expect(document.querySelector('.cinematic-curtain')).toHaveAttribute('data-phase', 'closing');
       expect(screen.getByRole('button', { name: 'Submit' })).toBeDisabled();
       act(() => vi.advanceTimersByTime(899));
@@ -125,7 +125,7 @@ describe('Puzzle 3 route manifest', () => {
       expect(screen.getByText('A presence disturbs the records...')).toBeInTheDocument();
       expect(document.querySelector('.manifest-apparition')).toBeInTheDocument();
       expect(screen.getByText('The file is empty.')).toBeInTheDocument();
-      expect(screen.getByLabelText('Route status extraction')).toBeDisabled();
+      expect(screen.getByLabelText('What happened to the route?')).toBeDisabled();
       expect(within(board as HTMLElement).getAllByRole('button').every((button) => button.hasAttribute('disabled'))).toBe(true);
 
       act(() => vi.advanceTimersByTime(700));
@@ -170,11 +170,16 @@ describe('Puzzle 3 route manifest', () => {
     renderWithProviders(<AppRoutes />, { route: '/train/manifest', api, session, motion: 'reduce' });
 
     expect(await screen.findByRole('heading', { level: 1, name: 'The Vanishing Destination' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Route status extraction')).toBeDisabled();
+    expect(screen.getByLabelText('What happened to the route?')).toBeDisabled();
+    const hintDisclosure = screen.getByText('Need a hint?').closest('details')!;
+    expect(hintDisclosure).not.toHaveAttribute('open');
+    await userEvent.click(screen.getByText('Need a hint?'));
+    expect(hintDisclosure).toHaveAttribute('open');
+    expect(screen.getByText(/Each hint is recorded and will add a time penalty/)).toBeVisible();
     expect(screen.getByRole('button', { name: /Use a hint/ })).toBeEnabled();
     expect(screen.queryByText(/Start with the slip leaving/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/forced the route into a loop/i)).not.toBeInTheDocument();
-    fireEvent.submit(screen.getByLabelText('Route status extraction').closest('form')!);
+    fireEvent.submit(screen.getByLabelText('What happened to the route?').closest('form')!);
     expect(api.calls).not.toContain('submit:vanishing');
 
     await userEvent.click(screen.getByRole('button', { name: /Add slip: Signal Cabin at 22:18/ }));
@@ -190,20 +195,37 @@ describe('Puzzle 3 route manifest', () => {
     }
 
     expect(screen.queryByText('DIVERTED')).not.toBeInTheDocument();
-    expect(screen.getByLabelText('Route status extraction')).toBeEnabled();
+    expect(screen.getByLabelText('What happened to the route?')).toBeEnabled();
     expect(screen.getByLabelText('Assembled route').querySelectorAll('.manifest-stamp')).toHaveLength(8);
-    await userEvent.type(screen.getByLabelText('Route status extraction'), 'incorrect');
+    await userEvent.type(screen.getByLabelText('What happened to the route?'), 'incorrect');
     await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('That report was not accepted.');
-    await userEvent.clear(screen.getByLabelText('Route status extraction'));
+    await userEvent.clear(screen.getByLabelText('What happened to the route?'));
     const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 3000);
     try {
-      await userEvent.type(screen.getByLabelText('Route status extraction'), 'DIVERTED');
+      await userEvent.type(screen.getByLabelText('What happened to the route?'), 'DIVERTED');
       await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
       expect(await screen.findByRole('heading', { level: 1, name: 'The Bombay Diversion' })).toBeInTheDocument();
     } finally {
       clock.mockRestore();
     }
     expect(api.calls).toContain('submit:vanishing');
+  });
+
+  it('opens the hint disclosure for previously purchased hints', async () => {
+    const team = makeTeam({
+      solved: ['prologue', 'envelope', 'ticket', 'origin'],
+      junctionComplete: true,
+      hints: { total: 1, byStep: { vanishing: 1 } },
+    });
+    const api = createFakeApi({ keys: { DEMO: team }, signedInAs: team.teamId, config: openConfig() });
+    renderWithProviders(<AppRoutes />, { route: '/train/manifest', api, session: createMemorySession(team.teamId), motion: 'reduce' });
+    await screen.findByRole('heading', { name: 'The Vanishing Destination' });
+    expect(screen.getByText('Need a hint?').closest('details')).toHaveAttribute('open');
+    expect(screen.getByText(/Start with the slip leaving/i)).toBeVisible();
+    await userEvent.click(screen.getByText('Need a hint?'));
+    expect(screen.getByText('Need a hint?').closest('details')).not.toHaveAttribute('open');
+    await userEvent.click(screen.getByText('Need a hint?'));
+    expect(screen.getByText(/Start with the slip leaving/i)).toBeVisible();
   });
 });
