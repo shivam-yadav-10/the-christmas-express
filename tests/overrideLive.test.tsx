@@ -35,6 +35,7 @@ describe('live case archive', () => {
     const film = await screen.findByRole('region', { name: 'Case Archive opening' });
     const clips = film.querySelectorAll('video');
     expect(clips).toHaveLength(4);
+    expect(film.querySelector('.ov-trailer-bars')).not.toBeInTheDocument();
     expect(clips[0].src).toContain('override-trailer-01.mp4');
     expect(clips[1].src).toContain('override-trailer-02.mp4');
     expect(clips[2]).not.toHaveAttribute('src');

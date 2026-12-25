@@ -42,3 +42,5 @@ Fix list from playtest observations, in play order. Status: **open**.
 | Journey complete | Clear sky, train lit and vibrant, happy ending |
 
 On completion, the home text should say the story is over and ended happily.
+The Junction boarding, Ghost Station reveal, and Deadman's Brake completion return teams to Home
+to show each weather change; Home's continue action leads to the next chapter.

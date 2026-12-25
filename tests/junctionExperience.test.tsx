@@ -79,5 +79,8 @@ describe('the Junction dispatches', () => {
     expect(api.shared.junction.complete).toBe(false);
     expect(api.calls.filter(call => call === 'loadShared')).toHaveLength(sharedReads);
     expect(await screen.findByRole('button', { name: 'Board the Express' })).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: 'Board the Express' }));
+    expect(await screen.findByRole('link', { name: 'Continue to The Vanishing Destination' })).toHaveAttribute('href', '/train/manifest');
+    expect(document.querySelector('.midnight-art')).toHaveAttribute('data-weather', 'rain');
   });
 });

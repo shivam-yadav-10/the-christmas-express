@@ -7,7 +7,7 @@ import { JunctionIntro } from '../components/JunctionIntro';
 import { JunctionBoarding } from '../components/JunctionBoarding';
 import { useSignalSequence } from '../components/SignalLamp';
 import { useGame } from '../game/gameContext';
-import { junctionCleared, nextPathFor } from '../game/gating';
+import { junctionCleared } from '../game/gating';
 import { junctionAnswer } from '../game/answers';
 import { originById } from '../game/origins';
 import { DEPARTURE_LETTERS } from '../game/departureDispatch';
@@ -71,7 +71,7 @@ export function JunctionPage() {
   if (complete && signal !== 'green' && runKey === 0) setRunKey(1);
 
   if (boarding) {
-    return <JunctionBoarding reducedMotion={reducedMotion} onBoard={() => navigate(nextPathFor(game.gateContext()), { replace: true })} />;
+    return <JunctionBoarding reducedMotion={reducedMotion} onBoard={() => navigate('/home', { replace: true })} />;
   }
 
   return <>

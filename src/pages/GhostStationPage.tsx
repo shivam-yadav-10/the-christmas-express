@@ -7,7 +7,6 @@ import { GhostStationInstruments } from '../components/GhostStationInstruments';
 import { ghostStationVariant } from '../game/ghostStation';
 import { ghostStationSessionKey } from '../game/ghostStationSession';
 import { useGame } from '../game/gameContext';
-import { nextPathFor } from '../game/gating';
 import { GhostStationTrailer } from '../components/GhostStationTrailer';
 import { ArtVideoBackground } from '../components/ArtVideoBackground';
 import { CinematicCurtain } from '../components/CinematicCurtain';
@@ -50,7 +49,7 @@ function WaitingForReveal() {
           The command is signed in faded ink: <span className="italic">Guard, Train 1225, Khandala Ghat, 1964.</span> The
           train he could not stop never reached its destination. Tonight he is trying to finish the run.
         </p>
-        <button type="button" className="btn-primary mt-2" onClick={() => go(() => nextPathFor(game.gateContext()), { replace: true, line: 'The archive remembers who signed the order.' })}>
+        <button type="button" className="btn-primary mt-2" onClick={() => go('/home', { replace: true, line: 'The archive remembers who signed the order.' })}>
           Continue
         </button>
       </section>

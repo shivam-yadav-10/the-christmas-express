@@ -27,11 +27,15 @@ function Waiting({ ready }: { ready: boolean }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   return <section className="ov-help-view" aria-labelledby="override-wait-title">
-    <p className="ov-eyebrow">Coach X-7 / Containment</p>
-    <h1 id="override-wait-title">{ready ? 'The Ghost team needs you.' : 'Waiting for the archive.'}</h1>
-    {ready ? <><p>Your final challenge is held by the containment order. The Guard sealed this line on Christmas Eve 1997, the night a passenger died in Coach X-7 and the wrong person was convicted. He will not release it while that lie stands. The Ghost team has received the case.</p><blockquote>“We thought we were opening the way. We have trapped everyone. Help us find what the archive got wrong.”</blockquote><p>Speak with the Ghost team and compare the evidence they share.</p></> : <p>The station is waiting for its authorized passenger. The case is not yet available.</p>}
-    <p role="alert">{error}</p>
-    <button className="ov-primary" type="button" disabled={busy} onClick={async () => { setBusy(true); setError(''); try { await game.revealGhost(); await game.refresh(); } catch { setError('The archive could not be reached. Check your connection and try again.'); } finally { setBusy(false); } }}>{busy ? 'Checking…' : 'Check for an update'}</button>
+    <div className="ov-help-card">
+      <div className="ov-help-header"><span>Coach X-7 / Containment</span><span>{ready ? 'Case received' : 'Awaiting the case'}</span></div>
+      <div className="ov-help-seal" aria-hidden="true"><span>1225</span></div>
+      <h1 id="override-wait-title">{ready ? 'The Ghost team needs you.' : 'Waiting for the archive.'}</h1>
+      {ready ? <><p className="ov-help-copy">Your final challenge is held by the containment order. The Guard sealed this line on Christmas Eve 1997, the night a passenger died in Coach X-7 and the wrong person was convicted. He will not release it while that lie stands. The Ghost team has received the case.</p><blockquote>“We thought we were opening the way. We have trapped everyone. Help us find what the archive got wrong.”</blockquote><p className="ov-help-next">Speak with the Ghost team and compare the evidence they share.</p></> : <p className="ov-help-copy">The station is waiting for its authorized passenger. The case is not yet available.</p>}
+      {error && <p className="ov-help-error" role="alert">{error}</p>}
+      <button className="ov-primary" type="button" disabled={busy} onClick={async () => { setBusy(true); setError(''); try { await game.revealGhost(); await game.refresh(); } catch { setError('The archive could not be reached. Check your connection and try again.'); } finally { setBusy(false); } }}>{busy ? 'Checking…' : 'Check for an update'}</button>
+      <p className="ov-help-foot">The Christmas Express <span aria-hidden="true">/</span> Passenger service no. 1225</p>
+    </div>
   </section>;
 }
 

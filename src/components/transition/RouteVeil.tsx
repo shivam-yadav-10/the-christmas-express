@@ -132,10 +132,10 @@ export function useRouteVeil(): RouteVeilValue {
 }
 
 /**
- * Once `active` turns true, leaves through the veil for the team's next stage. The destination is
- * read when the screen is covered, so it always reflects the freshly solved step.
+ * Once `active` turns true, leaves through the veil for the team's next stage or a specified
+ * destination. The next stage is read when covered, so it reflects the freshly solved step.
  */
-export function useStoryExit(active: boolean, line?: string) {
+export function useStoryExit(active: boolean, line?: string, destination?: string) {
   const game = useGame();
   const { go } = useRouteVeil();
   const latest = useRef(game);
@@ -145,6 +145,6 @@ export function useStoryExit(active: boolean, line?: string) {
   useEffect(() => {
     if (!active || fired.current) return;
     fired.current = true;
-    go(() => nextPathFor(latest.current.gateContext()), { replace: true, line });
-  }, [active, go, line]);
+    go(destination ?? (() => nextPathFor(latest.current.gateContext())), { replace: true, line });
+  }, [active, destination, go, line]);
 }

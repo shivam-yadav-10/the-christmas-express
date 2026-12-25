@@ -8,6 +8,7 @@
 .ha-backdrop { position: fixed; z-index: 0; inset: 0; pointer-events: none; }
 .ha-backdrop > :where(div:first-child) { opacity: 0.7; }
 .ha-backdrop > :where(div:last-child) { position: absolute; inset: 0; background: radial-gradient(ellipse at 25% 50%, #26363226, transparent 60%), linear-gradient(90deg, #07101570, #0b121b55 65%, #16100d88); }
+.ha-live[data-scene="control"] .ha-backdrop > :where(div:last-child) { background: radial-gradient(ellipse at center, #16322c70, #070d1166 65%), radial-gradient(ellipse at 25% 50%, #26363226, transparent 60%), linear-gradient(90deg, #07101570, #0b121b55 65%, #16100d88); }
 .ha-atmosphere { position: fixed; z-index: 1; inset: 0; overflow: hidden; pointer-events: none; }
 .ha-atmosphere :where(i) { position: absolute; left: -30%; bottom: -20%; width: 120%; height: 60%; border-radius: 50%; background: radial-gradient(ellipse, #748b8520, transparent 65%); animation: ha-mist 28s ease-in-out infinite alternate; }
 .ha-atmosphere :where(i:nth-child(2)) { bottom: 45%; left: 30%; opacity: 0.4; animation-delay: -9s; }
@@ -40,6 +41,7 @@
 .ha-jolt-line { width: 0.0625rem; height: 3rem; margin: 2rem 0 0.5rem; background: linear-gradient(#bfa679, transparent); animation: ha-arrive 1.6s 2.6s both; }
 .ha-jolt :where(button) { animation: ha-arrive 1s 3s both; }
 .ha-control-takeover { position: relative; display: flex; min-height: calc(100dvh - 8rem); flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding: 2rem 1.5rem 3rem; background: radial-gradient(ellipse at center, #16322c70, #070d1166 65%); text-align: center; }
+.ha-live[data-scene="control"] .ha-control-takeover { background: transparent; }
 .ha-control-grid { position: absolute; z-index: -1; inset: 0; opacity: 0.13; background: repeating-linear-gradient(0deg, transparent, transparent 2.9rem, #b2c8b6 3rem), repeating-linear-gradient(90deg, transparent, transparent 2.9rem, #b2c8b6 3rem); mask-image: radial-gradient(ellipse, black, transparent 75%); }
 .ha-control-title { margin-top: 2rem; }
 .ha-control-title > :where(span) { color: #8d9f90; font: 0.7rem theme("fontFamily.board"); letter-spacing: 0.4em; }

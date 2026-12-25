@@ -106,7 +106,6 @@ export function OverrideTrailer({ teamId, onComplete }: { teamId: string; onComp
         }} />)}
       <div className="ov-trailer-shade" />
     </div>
-    <div className="ov-trailer-bars" aria-hidden="true"><span /><span /></div>
     {caption && <div className="ov-trailer-caption" key={visible} aria-live="polite">
       <p>{caption.kicker}</p>
       <h2>{caption.text}</h2>

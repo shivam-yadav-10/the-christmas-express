@@ -8,6 +8,18 @@
 .ov-live button:focus-visible, .ov-live select:focus-visible { outline: 0.1875rem solid #ffd791; outline-offset: 0.25rem; }
 .ov-live h1, .ov-live h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; }
 .ov-backdrop .scene-backdrop-shade { background: linear-gradient(90deg, #101b1ddb, #101b1dc4 60%, #101b1de0); }
+.ov-help-view { display: grid; min-height: calc(100dvh - 8rem); place-items: center; padding-block: 2rem 5rem; }
+.ov-help-card { width: min(100%, 40rem); padding: clamp(1.5rem, 4vw, 3rem); border: 0.0625rem solid #d5b77b70; background: radial-gradient(ellipse at 50% 0%, #b998471c, transparent 48%), #101e1dec; box-shadow: 0 1.5rem 5rem #0008, inset 0 0 0 0.375rem #172724; text-align: center; }
+.ov-help-header { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: 1.1rem; border-bottom: 0.0625rem solid #d6bb8140; color: #d3c3a2; font-family: 'JetBrains Mono Variable', monospace; font-size: 0.625rem; letter-spacing: 0.08em; line-height: 1.6; text-align: left; text-transform: uppercase; }
+.ov-help-header span:last-child { color: #b7d1bb; text-align: right; }
+.ov-help-seal { display: grid; width: 4.5rem; aspect-ratio: 1; place-items: center; margin: 2rem auto 1.4rem; border: 0.25rem double #d5b77b; border-radius: 50%; color: #f3dfb2; font-family: Georgia, 'Times New Roman', serif; font-size: 1.2rem; }
+.ov-help-view h1 { max-width: 13em; margin: 0 auto 1.2rem; color: #fff1d2; font-size: clamp(2.2rem, 4.5vw, 3.6rem); line-height: 1.1; letter-spacing: -0.035em; text-wrap: balance; }
+.ov-help-copy, .ov-help-next { max-width: 31rem; margin: 0 auto; color: #d6dfd8; font-size: 1rem; line-height: 1.8; }
+.ov-help-card blockquote { max-width: 29rem; margin: 1.5rem auto; padding: 1rem 1.25rem; border-block: 0.0625rem solid #d6bb8140; color: #ead9b8; font-family: Georgia, 'Times New Roman', serif; font-size: 1.1rem; font-style: italic; line-height: 1.65; }
+.ov-help-next { color: #ead9b8; }
+.ov-help-error { margin: 1.25rem auto 0; color: #ffd1c3; }
+.ov-help-card .ov-primary { margin-top: 1.75rem; }
+.ov-help-foot { margin: 2rem 0 0; color: #bfcbbe; font-family: 'JetBrains Mono Variable', monospace; font-size: 0.625rem; letter-spacing: 0.1em; line-height: 1.7; text-transform: uppercase; }
 .ov-release { display: grid; min-height: 65dvh; place-items: center; padding: clamp(2rem, 5vw, 4rem) 0; }
 .ov-release-card { position: relative; width: min(100%, 40rem); padding: clamp(1.5rem, 4vw, 3rem); overflow: hidden; border: 0.0625rem solid #d5b77b70; background: radial-gradient(ellipse at 50% 12%, #b9984724, transparent 48%), #101e1dec; box-shadow: 0 1.5rem 5rem #0008, inset 0 0 0 0.375rem #172724; text-align: center; }
 .ov-release-header { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: 1.1rem; border-bottom: 0.0625rem solid #d6bb8140; color: #d3c3a2; font-family: 'JetBrains Mono Variable', monospace; font-size: 0.625rem; letter-spacing: 0.1em; line-height: 1.6; text-align: left; text-transform: uppercase; }
@@ -301,22 +313,23 @@
   .ov-folder-documents, .ov-book-overlay, .ov-book, .ov-turning-sheet { animation: none; }
 }
 
-/* Case Archive opening: four letterboxed clips that dissolve into one another, then into the archive. */
+/* Case Archive opening: four clips dissolve into one another, then into the archive. */
 .ov-trailer { position: fixed; z-index: 60; inset: 0; display: flex; flex-direction: column; overflow: hidden; background: #03090f; color: #fff0cc; animation: ov-trailer-in 1.2s ease-out both; }
 .ov-trailer[data-leaving="true"] { pointer-events: none; animation: ov-trailer-out 1s ease-in both; }
 .ov-trailer-film { position: absolute; z-index: -1; inset: 0; }
 .ov-trailer-film > :where(div, video) { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ov-trailer-film video { display: block; object-fit: cover; opacity: 0; transform: scale(1.04); transition: opacity 900ms ease, transform 8s linear; }
 .ov-trailer-film video[data-visible="true"] { opacity: 1; transform: scale(1); }
+
+/* The first clip has a filmstrip border baked into its top and bottom. */
+.ov-trailer-film video:first-of-type { transform: scale(1.29); }
+.ov-trailer-film video:first-of-type[data-visible="true"] { transform: scale(1.24); }
 .ov-trailer-shade { background: linear-gradient(0deg, #03090fc4, transparent 55%), radial-gradient(ellipse at center, transparent 45%, #03090f99 100%); }
-.ov-trailer-bars span { position: fixed; z-index: 1; left: 0; right: 0; height: 10vh; background: #000; animation: ov-trailer-bar 1.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.ov-trailer-bars span:first-child { top: 0; transform-origin: top; }
-.ov-trailer-bars span:last-child { bottom: 0; transform-origin: bottom; }
-.ov-trailer-caption { position: relative; z-index: 2; max-width: 52rem; margin: auto 6% calc(10vh + 3rem); font-family: "Nunito Variable", Nunito, system-ui, sans-serif; animation: ov-trailer-words 1.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ov-trailer-caption { position: relative; z-index: 2; max-width: 52rem; margin: auto 6% 6rem; font-family: "Nunito Variable", Nunito, system-ui, sans-serif; animation: ov-trailer-words 1.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .ov-trailer-caption p { margin: 0 0 0.8rem; color: #c9a86a; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.4em; text-transform: uppercase; }
 .ov-trailer-caption h2 { margin: 0; font-size: clamp(2rem, 4.2vw, 3.8rem); font-weight: 750; line-height: 1.15; text-wrap: balance; text-shadow: 0 0.2rem 1.2rem #000; }
-.ov-trailer-error { position: fixed; z-index: 3; top: calc(10vh + 1rem); left: 50%; transform: translateX(-50%); margin: 0; padding: 0.6rem 1rem; border-radius: 0.4rem; background: #03090fe6; }
-.ov-trailer-skip { position: fixed; z-index: 3; right: 1.5rem; bottom: calc(10vh + 1rem); border: 0.0625rem solid rgb(255 240 204 / 35%); border-radius: 999rem; background: rgb(3 9 15 / 55%); padding: 0.5rem 1rem; color: #fff0cc; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
+.ov-trailer-error { position: fixed; z-index: 3; top: 1rem; left: 50%; transform: translateX(-50%); margin: 0; padding: 0.6rem 1rem; border-radius: 0.4rem; background: #03090fe6; }
+.ov-trailer-skip { position: fixed; z-index: 3; right: 1.5rem; bottom: 1rem; border: 0.0625rem solid rgb(255 240 204 / 35%); border-radius: 999rem; background: rgb(3 9 15 / 55%); padding: 0.5rem 1rem; color: #fff0cc; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
 .ov-trailer-skip:hover { background: rgb(255 240 204 / 15%); }
 .ov-trailer-skip:focus-visible { outline: 0.1875rem solid #ffe4a8; outline-offset: 0.2rem; }
 .ov-entering > :not(.ov-backdrop) { animation: ov-content-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -324,8 +337,6 @@
 @keyframes ov-trailer-in { from { opacity: 0; } to { opacity: 1; } }
 
 @keyframes ov-trailer-out { to { opacity: 0; } }
-
-@keyframes ov-trailer-bar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 
 @keyframes ov-trailer-words { from { opacity: 0; transform: translateY(0.9rem); filter: blur(0.3125rem); } to { opacity: 1; transform: none; filter: none; } }
 

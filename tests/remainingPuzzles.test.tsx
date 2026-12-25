@@ -159,6 +159,9 @@ describe('Puzzle 6: Ghost Station', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'A Match Has Been Found' })).toBeInTheDocument();
     expect(screen.queryByText(/your ticket carried/i)).not.toBeInTheDocument();
     expect(api.shared.ghost.revealed).toBe(true);
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(await screen.findByRole('link', { name: 'Continue to The Case Archive' })).toHaveAttribute('href', '/override');
+    expect(document.querySelector('.midnight-art')).toHaveAttribute('data-weather', 'dawn');
   });
 
   it.each([2, 3, 4])('restores team %i completed instruments with its own server-checked word', async teamNumber => {
@@ -250,6 +253,9 @@ describe('The final embedded puzzles', () => {
     expect(api.teams.get(team.teamId)?.solved).toContain('last-ticket');
 
     await complete("The Deadman's Brake", 'deadmans-brake', FINAL_PUZZLE_WORDS['deadmans-brake']);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Your story ends happily.' })).toBeInTheDocument();
+    expect(document.querySelector('.midnight-art')).toHaveAttribute('data-weather', 'clear');
+    await userEvent.click(screen.getByRole('link', { name: 'See your arrival' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Arrival' })).toBeInTheDocument();
     expect(document.querySelector('.scene-backdrop-finale')).toBeInTheDocument();
     expect(api.teams.get(team.teamId)?.solved).toContain('deadmans-brake');

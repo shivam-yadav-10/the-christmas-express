@@ -89,7 +89,7 @@ export function EmbeddedPuzzle({ step, title, loadDocument, backdrop }: Embedded
     return () => window.removeEventListener('message', onMessage);
   }, [step, submit]);
 
-  useStoryExit(status === 'done');
+  useStoryExit(status === 'done', undefined, step === 'deadmans-brake' ? '/home' : undefined);
 
   return (
     <section className="final-puzzle" data-backdrop={translucent} aria-label={title}>
