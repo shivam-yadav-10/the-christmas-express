@@ -36,12 +36,20 @@ describe('Jukebox', () => {
     const tracks = screen.getByRole('list', { name: 'Tracks' });
     fireEvent.click(screen.getByRole('link', { name: 'Go home' }));
     expect(screen.getByTestId('jukebox')).toBe(dock);
+    expect(dock).toHaveClass('fixed', 'bottom-4', 'left-4');
     expect(screen.getByRole('list', { name: 'Tracks' })).toBe(tracks);
     expect(screen.getByText('07 / 20')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('link', { name: 'Go puzzle' }));
     expect(screen.getByTestId('jukebox')).toBe(dock);
     expect(screen.getByRole('list', { name: 'Tracks' })).toBe(tracks);
     expect(screen.getByText('07 / 20')).toBeInTheDocument();
+  });
+
+  it('shows a floating dock when starting directly on Home', async () => {
+    renderWithProviders(<PersistentJukebox />, { route: '/home' });
+    expect(screen.getByTestId('jukebox')).toHaveClass('fixed', 'bottom-4', 'left-4');
+    await userEvent.click(screen.getByRole('button', { name: 'Open the jukebox' }));
+    expect(screen.getByRole('list', { name: 'Tracks' })).toBeInTheDocument();
   });
 
   it('shows an explicit warning when saved playback is invalid', async () => {

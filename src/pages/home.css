@@ -120,8 +120,6 @@
     .home-map-card .journey-map-invitation:hover, .home-slip-invitation:hover, .home-trailer-invitation:hover { transform: none; }
   }
   .home-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1.5rem; border-top: 0.0625rem solid #c3bb971c; font-family: theme("fontFamily.board"); font-size: 0.5rem; line-height: 1.8; letter-spacing: 0.1em; color: #8c9d91; }
-  .home-jukebox { background: #081216; }
-  .home-jukebox-content { max-width: 100rem; margin: auto; padding: 0.5rem clamp(1.25rem, 4vw, 5rem) 2rem; }
 
   @media (width >= 110rem) {
     .home-hero { min-height: 48rem; }
